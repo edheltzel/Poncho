@@ -1,0 +1,30 @@
+{
+  "name": "Poncho",
+  "eyebrow": "One design system, every site",
+  "tagline": "Shared tokens, patterns and header graphics. Each project changes one layer: the Skin.",
+  "url": "https://poncho.edheltzel.codes",
+  "mode": "light",
+  "fonts": {
+    "sans": "Inter Tight",
+    "mono": "JetBrains Mono"
+  },
+  "figlet": "ANSI Shadow",
+  "light": {
+    "page": "#f3f1ea",
+    "ink": "#121210",
+    "muted": "#6d6a60",
+    "line": "#d8d4c8",
+    "surface": "#faf9f4",
+    "panel": "#fffefa",
+    "accent": "#e94e1b"
+  },
+  "dark": {
+    "page": "#0d0d0c",
+    "ink": "#eceadf",
+    "muted": "#8f8c82",
+    "line": "#2a2926",
+    "surface": "#141413",
+    "panel": "#0d0d0c",
+    "accent": "#ff7043"
+  }
+}

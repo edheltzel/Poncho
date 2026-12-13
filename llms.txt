@@ -1,0 +1,38 @@
+# Poncho
+
+> A shared design system for project websites: reuse layout and components; keep each project's own colors, fonts, words and hero art.
+
+Website: https://poncho.edheltzel.codes
+Repository: https://github.com/edheltzel/Poncho
+Branch: master
+Raw source base: https://poncho.edheltzel.codes/
+
+Read the target project's own agent rules first. Start with the setup prompt, then the design rules and framework guide. Default to report only: do not edit, install or generate anything until scope is report and migrate. Keep DESIGN.md sections 1 to 8 unchanged; fill section 9 for the project. Copy patterns/ to design/patterns/ and import tokens.css before patterns.css. Only tokens.css is re-skinned. Hero art is project-specific. Record the source archive SHA-256 for a migration. Report unavailable sources and checks; never invent their contents.
+
+## Start here
+
+- [Download the reference](https://poncho.edheltzel.codes/poncho.zip): Extract in a fresh scratch directory.
+
+- [Setup prompt](https://poncho.edheltzel.codes/PROMPT.md): Reusable audit and migration workflow, with safe defaults.
+- [Design rules](https://poncho.edheltzel.codes/DESIGN.md): Shared sections 1 to 8 and section 9 skin template.
+- [Setup guide](https://poncho.edheltzel.codes/patterns/README.md): Framework integration and shared-update policy.
+- [Graphics guide](https://poncho.edheltzel.codes/GRAPHICS.md): Original hero art and generated previews.
+- [Repository notes](https://poncho.edheltzel.codes/AGENTS.md): Maintainer constraints.
+- [README](https://poncho.edheltzel.codes/README.md): Minimal static-site copy workflow.
+- [Rendered reference](https://poncho.edheltzel.codes/): Tokens, type, skeleton, patterns and motion in light and dark.
+
+## Implementation files
+
+- [Tokens](https://poncho.edheltzel.codes/patterns/tokens.css): Skin values, light and dark, fonts, spacing and motion.
+- [Shared CSS](https://poncho.edheltzel.codes/patterns/patterns.css): Framework-independent layout and components; never edit per project.
+- [Tailwind v4 entry](https://poncho.edheltzel.codes/patterns/tailwind.css): Optional adapter; copied path is design/patterns/tailwind.css.
+- [React components](https://poncho.edheltzel.codes/patterns/react/patterns.tsx): SiteHeader, Hero, Section, Cells, Closing, SiteFooter and themeScript.
+- [Astro Hero example](https://poncho.edheltzel.codes/patterns/astro/Hero.astro): Matching components and ThemeScript; fetch individual .astro source files from the raw base.
+- [Isometric drawing kit](https://poncho.edheltzel.codes/patterns/react/iso.tsx): Reusable primitives, never shared hero art.
+- [Graphics generator](https://poncho.edheltzel.codes/graphics/make.mjs): Node 22+, no package install; copy graphics/fonts/ alongside make.mjs. PNG export needs rsvg-convert and text banners need figlet.
+
+## Skin examples
+
+- [Mail Clerk skin](https://poncho.edheltzel.codes/skins/mail-clerk.md): Filled-in design choices.
+- [Mail Clerk graphics settings](https://poncho.edheltzel.codes/skins/mail-clerk.json): Generator input example.
+- [Poncho graphics settings](https://poncho.edheltzel.codes/skins/poncho.json): Reference skin values.

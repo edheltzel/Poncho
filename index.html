@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poncho · design system</title>
+<link rel="canonical" href="https://poncho.edheltzel.codes/">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Poncho agent source map">
+<link rel="alternate" type="text/markdown" href="PROMPT.md" title="Poncho setup prompt">
+<link rel="icon" href="graphics/favicon.svg" type="image/svg+xml" sizes="any">
+<script>try{var t=localStorage.getItem("poncho-theme")||localStorage.getItem("raincoat-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="patterns/tokens.css">
+<link rel="stylesheet" href="patterns/patterns.css">
+<style>
+.poncho-logo { width: 36px; height: 36px; flex: none; overflow: visible; }
+:root[data-theme="dark"] .poncho-logo { --ink: color-mix(in srgb, var(--accent), white 32%); --seam: #24221e; }
+.poncho-logo .rain { fill: none; stroke: var(--edge); stroke-width: 3; stroke-linecap: round; animation: poncho-arrive 1.2s var(--ease-out) both; }
+.poncho-logo .rain:nth-child(2) { animation-delay: 100ms; }
+.poncho-logo .rain:nth-child(3) { animation-delay: 200ms; }
+@keyframes poncho-arrive { from { opacity: 0; transform: translate(3px,-7px); } to { opacity: 1; transform: translate(0,0); } }
+@media (prefers-reduced-motion: reduce) { .poncho-logo .rain { animation: none; } }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 1px; border: 1px solid var(--ink); background: var(--ink); }
+.swatch { background: var(--page); padding: 12px; }
+.swatch i { display: block; height: 56px; border: 1px solid var(--line); }
+.swatch b { display: block; margin-top: 10px; font-size: 13.5px; }
+.demo { display: grid; gap: 20px; }
+.demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.spec { display: grid; gap: 20px; }
+.scale > * { border-top: 1px solid var(--line); padding-block: 16px; display: grid; gap: 8px; min-width: 0; overflow: hidden; }
+.skeleton { display: grid; gap: 6px; max-width: 560px; }
+.skeleton div { border: 1px solid var(--ink); padding: 10px 12px; display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.skeleton .tall { padding-block: 34px; background: var(--surface); }
+.skeleton .rep { border-style: dashed; }
+.frame { border: 1px solid var(--ink); overflow: hidden; }
+.frame .display-1 { font-size: clamp(40px, 8vw, 96px); }
+.frame .display-2 { font-size: clamp(30px, 5vw, 60px); }
+.art { height: 150px; border: 1px dashed var(--ink); display: grid; place-items: center; }
+.scroll { overflow-x: auto; }
+pre.prompt { margin: 0; padding: 20px; white-space: pre-wrap; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; background: var(--panel); }
+.bar { height: 10px; background: var(--ink); width: 0; animation: grow var(--d) var(--e) infinite alternate; }
+@keyframes grow { to { width: 100%; } }
+.pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+@media (width >= 56rem) { .spec { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .bar { animation: none; width: 100%; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="column site-header__bar">
+    <a class="wordmark" href="#top"><svg class="poncho-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <g><path class="rain" d="m9 11-3 7"/><path class="rain" d="m16 3-2 5"/><path class="rain" d="m56 9-4 9"/></g>
+  <g fill="var(--accent)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 22C16 24 14 27 10 33L3 44Q11 46 15 53Q18 57 32 61Q46 57 49 53Q53 46 61 44L54 33C50 27 48 24 42 22Z"/>
+    <path fill="#fff" fill-opacity=".33" stroke="none" d="M32 24V59Q20 56 16 52Q20 42 22 34L24 24Z"/>
+    <path fill="none" stroke="var(--seam, var(--ink))" d="M15 53Q20 42 22 34M49 53Q44 42 42 34M32 26V60"/>
+    <path d="M32 26C25 24 19 23 20 17C21 9 25 4 32 3C39 4 43 9 44 17C45 23 39 24 32 26Z"/>
+    <path fill="#24221e" stroke="none" d="M24 18Q25 11 32 10Q39 11 40 18Q40 21 32 24Q24 21 24 18Z"/>
+  </g>
+</svg>Poncho</a>
+    <nav class="site-header__nav" aria-label="Sections">
+      <a class="tab" href="#tokens">Tokens</a><a class="tab" href="#type">Type</a><a class="tab" href="#skeleton">Skeleton</a><a class="tab" href="#patterns">Patterns</a><a class="tab" href="#motion">Motion</a><a class="tab" href="#drift">Drift</a><a class="tab" href="#graphics">Graphics</a><a class="tab" href="#prompt">Prompt</a>
+    </nav>
+    <div class="site-header__actions"><button class="toggle" id="theme" type="button" aria-pressed="false">Dark</button></div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero__field dots dots-fade" aria-hidden="true"></div>
+  <div class="column hero__copy">
+    <p class="eyebrow">Extracted from Mail Clerk · 2026-12-13</p>
+    <h1 class="display-1">One poncho,<br>every site.</h1>
+    <div class="hero__row">
+      <p class="lede">Shared tokens, type, layout, page skeleton, motion rules and header graphics. Each project changes one layer, the Skin: its colours, fonts and hero drawing.</p>
+      <div class="hero__cta"><a class="btn-primary btn-lg" href="#prompt">Get the prompt</a><a class="btn btn-lg" href="#patterns">See the patterns</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="column section" aria-labelledby="layers">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">01</span><div><h2 id="layers" class="display-2">Layers</h2><p class="lede lede--sm">DESIGN.md is nine sections. Eight are shared word for word. One is rewritten per project.</p></div></header>
+  <ol class="cells cells--4">
+    <li class="cell"><div class="cell__top"><span>01 to 04</span><span class="chip">shared</span></div><h3>Principles, tokens, type, layout</h3><p>Paper and ink, 1px lines, 2px corners, two type voices, one column and spacing scale.</p></li>
+    <li class="cell"><div class="cell__top"><span>05 to 06</span><span class="chip">shared</span></div><h3>Skeleton and components</h3><p>Header, hero, numbered sections, closing, footer. Buttons, cells, panels, data.</p></li>
+    <li class="cell"><div class="cell__top"><span>07 to 08</span><span class="chip">shared</span></div><h3>Motion and checks</h3><p>Timings, off-screen pause, reduced motion, opt-in sound, screenshot widths.</p></li>
+    <li class="cell"><div class="cell__top"><span>09</span><span class="chip chip--ink">per project</span></div><h3>Skin</h3><p>Colour values, accent, fonts, theme key, hero art idea, voice.</p></li>
+  </ol>
+</section>
+
+<section class="column section" aria-labelledby="tokens">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">02</span><div><h2 id="tokens" class="display-2">Tokens</h2><p class="lede lede--sm">Names are fixed, values come from the Skin. Shown here in the Mail Clerk skin. Use the Dark button to flip them.</p></div></header>
+  <div class="swatches">
+    <div class="swatch"><i style="background:var(--page)"></i><b>Paper</b><span class="mono" style="color:var(--muted)">--page</span></div>
+    <div class="swatch"><i style="background:var(--ink)"></i><b>Ink</b><span class="mono" style="color:var(--muted)">--ink</span></div>
+    <div class="swatch"><i style="background:var(--muted)"></i><b>Muted</b><span class="mono" style="color:var(--muted)">--muted</span></div>
+    <div class="swatch"><i style="background:var(--line)"></i><b>Line</b><span class="mono" style="color:var(--muted)">--line</span></div>
+    <div class="swatch"><i style="background:var(--edge)"></i><b>Edge</b><span class="mono" style="color:var(--muted)">--edge</span></div>
+    <div class="swatch"><i style="background:var(--surface)"></i><b>Surface</b><span class="mono" style="color:var(--muted)">--surface</span></div>
+    <div class="swatch"><i style="background:var(--panel)"></i><b>Panel</b><span class="mono" style="color:var(--muted)">--panel</span></div>
+    <div class="swatch"><i style="background:var(--stop)"></i><b>Stop</b><span class="mono" style="color:var(--muted)">--stop</span></div>
+    <div class="swatch"><i style="background:var(--accent)"></i><b>Accent</b><span class="mono" style="color:var(--muted)">--accent</span></div>
+  </div>
+  <div class="panel-flush scroll"><table class="table">
+    <thead><tr><th>Token</th><th>Value</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">--gutter</td><td class="mono">clamp(16px, 3.2vw, 44px)</td><td>Side padding of the column</td></tr>
+      <tr><td class="mono">--column-max</td><td class="mono">1440px</td><td>Content width</td></tr>
+      <tr><td class="mono">--section-space</td><td class="mono">clamp(52px, 6vw, 96px)</td><td>Top and bottom of every section</td></tr>
+      <tr><td class="mono">--stack</td><td class="mono">clamp(36px, 5vw, 64px)</td><td>Between blocks inside a section</td></tr>
+      <tr><td class="mono">--r</td><td class="mono">2px</td><td>Every corner</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="column section" aria-labelledby="type">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">03</span><div><h2 id="type" class="display-2">Type</h2><p class="lede lede--sm">A tight sans for words, a mono for data. Headlines scale with the viewport.</p></div></header>
+  <div class="scale">
+    <div><span class="eyebrow">.display-1 · 56 to 196px · 700</span><p class="display-1" style="margin:0">Sorted.</p></div>
+    <div><span class="eyebrow">.display-2 · 40 to 104px · 680</span><p class="display-2">How it works</p></div>
+    <div><span class="eyebrow">.display-3 · 28 to 48px · 680</span><p class="display-3">Preview first. Nothing moves until you say so.</p></div>
+    <div><span class="eyebrow">.lede · 17 to 21px · max 46ch</span><p class="lede">Rules you can read do most of the work. Every run previews, applies, and hands you a receipt.</p></div>
+    <div><span class="eyebrow">body 15px · .num · .mono</span><p style="margin:0">Body text at 15px on a 1.55 line. <span class="num">8,000</span> messages, <span class="mono">label:"Receipts"</span>.</p></div>
+  </div>
+</section>
+
+<section class="column section" aria-labelledby="skeleton">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">04</span><div><h2 id="skeleton" class="display-2">Page skeleton</h2><p class="lede lede--sm">Every landing page uses the same order. Below it, the same skeleton built from the real classes.</p></div></header>
+  <div class="spec">
+    <div class="skeleton">
+      <div><b>Header</b><span class="mono">.site-header</span></div>
+      <div class="tall"><b>Hero: eyebrow, headline, lede + 2 buttons, art</b><span class="mono">.hero</span></div>
+      <div><b>01 How it works, 4 cells</b><span class="mono">.section .cells--4</span></div>
+      <div class="rep"><b>02 to 0N proof sections, one idea each</b><span class="mono">.section</span></div>
+      <div><b>Safety or trust, § cells</b><span class="mono">.cells</span></div>
+      <div><b>Closing line + primary action</b><span class="mono">.closing</span></div>
+      <div><b>Footer</b><span class="mono">.site-footer</span></div>
+    </div>
+    <div class="frame">
+      <div class="site-header" style="position:static"><div class="column site-header__bar"><span class="wordmark">Project</span><div class="site-header__actions"><span class="btn-primary btn-sm">Action</span></div></div></div>
+      <div class="hero"><div class="hero__field dots dots-fade"></div><div class="column hero__copy"><p class="eyebrow">What it is, in six words</p><p class="display-1">Two short<br>lines.</p><div class="hero__row"><p class="lede">One paragraph on what it does.</p><div class="hero__cta"><span class="btn-primary">Primary</span><span class="btn">How it works</span></div></div></div><div class="column hero__art"><div class="art eyebrow">Original hero art, per project</div></div></div>
+      <div class="column" style="padding-block:24px"><div class="section-head"><span class="eyebrow eyebrow--ink">01</span><div><p class="display-2">How it works</p></div></div></div>
+      <div class="site-footer"><div class="column site-footer__bar"><span class="wordmark">Project</span><p>One muted line.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="column section" aria-labelledby="patterns">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">05</span><div><h2 id="patterns" class="display-2">Patterns</h2><p class="lede lede--sm">Plain CSS classes from patterns.css, so the same markup works in Next.js and Astro.</p></div></header>
+  <div class="spec">
+    <div class="panel demo">
+      <p class="eyebrow">Buttons</p>
+      <div class="demo-row"><button class="btn-primary btn-lg">Primary lg</button><button class="btn btn-lg">Outline lg</button></div>
+      <div class="demo-row"><button class="btn-primary">Primary</button><button class="btn">Outline</button><button class="btn-quiet">Quiet</button><button class="btn-danger">Danger</button><button class="btn" disabled>Disabled</button></div>
+      <div class="demo-row"><button class="btn-primary btn-sm">Small</button><button class="btn btn-sm">Small</button><button class="toggle" aria-pressed="true">Toggle on</button><button class="toggle" aria-pressed="false">Toggle off</button><a class="tab" aria-current="page" href="#patterns">Current tab</a><a class="tab" href="#patterns">Tab</a></div>
+    </div>
+    <div class="panel demo">
+      <p class="eyebrow">Data and labels</p>
+      <div class="demo-row"><span class="chip">rule</span><span class="chip chip--ink">AI 0.93</span><span class="kbd">⌘K</span><span class="stamp">archive</span><span class="tile"><span class="mono">MC</span></span><span class="tile tile--ink"><span class="mono">MC</span></span></div>
+      <ul class="tags" style="margin:0"><li class="tag">Receipts</li><li class="tag">Travel</li><li class="tag tag--ink">Action Needed</li></ul>
+      <span class="meter"><i style="width:68%"></i></span>
+      <input class="input" placeholder="Input, 38px tall">
+    </div>
+    <div class="demo">
+      <p class="eyebrow">Panel with rows</p>
+      <div class="panel-flush rows"><div style="padding:12px 16px">Row one</div><div style="padding:12px 16px">Row two</div><div style="padding:12px 16px">Row three</div></div>
+      <a class="panel" href="#patterns">Linked panel: lifts 2px on hover</a>
+    </div>
+    <div class="demo">
+      <p class="eyebrow">Paper card and callout</p>
+      <div class="paper-card" style="padding:16px;max-width:280px"><p class="eyebrow eyebrow--ink">Receipt</p><p style="margin:8px 0 0"><span class="num">412</span> archived, <span class="num">38</span> trashed</p></div>
+      <div class="callout"><p class="eyebrow eyebrow--ink">Archive</p><p style="margin:4px 0 0;font-size:12.5px;font-weight:600">Receipts, 2 days</p></div>
+    </div>
+  </div>
+  <ol class="cells cells--4">
+    <li class="cell"><div class="cell__top"><span>01</span></div><h3>Cell grid</h3><p>Four across from 64rem, two from 40rem, one on phones.</p></li>
+    <li class="cell"><div class="cell__top"><span>02</span></div><h3>Joined by lines</h3><p>1px ink between cells instead of gaps and cards.</p></li>
+    <li class="cell"><div class="cell__top"><span>§3</span></div><h3>Two marks</h3><p>Numbers for steps, section signs for guarantees.</p></li>
+    <li class="cell"><div class="cell__top"><span>04</span></div><h3>Optional glyph</h3><p>A small drawing sits top right of a step.</p></li>
+  </ol>
+  <div class="closing"><p class="display-3">Closing line. One sentence, then the action.</p><a class="btn-primary btn-lg" href="#prompt">Primary action</a></div>
+</section>
+
+<section class="column section" aria-labelledby="motion">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">06</span><div><h2 id="motion" class="display-2">Motion and sound</h2><p class="lede lede--sm">Animation explains how the product works. It stops off screen and under reduced motion. Sound is opt-in.</p></div></header>
+  <div class="panel-flush scroll"><table class="table">
+    <thead><tr><th>Use</th><th>Time</th><th>Easing</th><th>Live</th></tr></thead>
+    <tbody>
+      <tr><td>Buttons, inputs</td><td class="num">140ms</td><td class="mono">--ease-out</td><td style="width:30%"><div class="bar" style="--d:140ms;--e:var(--ease-out)"></div></td></tr>
+      <tr><td>Panels, entering bars</td><td class="num">180ms</td><td class="mono">--ease-out</td><td><div class="bar" style="--d:180ms;--e:var(--ease-out)"></div></td></tr>
+      <tr><td>Items arriving</td><td class="num">420ms</td><td class="mono">--ease-snap</td><td><div class="bar" style="--d:420ms;--e:var(--ease-snap)"></div></td></tr>
+      <tr><td>Data bars</td><td class="num">600ms</td><td class="mono">--ease-out</td><td><div class="bar" style="--d:600ms;--e:var(--ease-out)"></div></td></tr>
+    </tbody>
+  </table></div>
+  <ol class="cells cells--4">
+    <li class="cell"><div class="cell__top"><span>§1</span><span class="pulse blink"></span></div><h3>One loop</h3><p>Hero art runs on one requestAnimationFrame loop that writes transforms only. Accent marks the moving parts.</p></li>
+    <li class="cell"><div class="cell__top"><span>§2</span></div><h3>Pauses off screen</h3><p>The loop stops when the art leaves the viewport.</p></li>
+    <li class="cell"><div class="cell__top"><span>§3</span></div><h3>Reduced motion</h3><p>No loop. One static, readable frame. CSS animation and hover transitions off.</p></li>
+    <li class="cell"><div class="cell__top"><span>§4</span></div><h3>Sound is opt-in</h3><p>Off until a labelled button is pressed. Web Audio cues, silent in hidden tabs.</p></li>
+  </ol>
+  <div class="callout" style="width:auto"><p class="eyebrow eyebrow--ink">Mail Clerk hero, from Jony's tab</p><p style="margin:4px 0 0;font-size:13.5px">One instrument: mail rains onto a pile, a separate feed passes a scanner, and three pushers (Archive, Mark read, Trash) route each letter to its tray, with an active lamp and a rule readout. Pause and play; muted by default. 5.712s cycle, 308ms push, 294ms return. Accent <span class="mono">#e94e1b</span> light, <span class="mono">#ff7043</span> dark.</p></div>
+</section>
+
+<section class="column section" aria-labelledby="drift">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">07</span><div><h2 id="drift" class="display-2">Where sites differ</h2><p class="lede lede--sm">Read from the code of five sites on this machine. This is why the pages feel related but not the same.</p></div></header>
+  <div class="panel-flush scroll"><table class="table">
+    <thead><tr><th>Site</th><th>Stack</th><th>Tokens</th><th>Column</th><th>Default theme</th><th>Landing sections</th></tr></thead>
+    <tbody>
+      <tr><td><b>Mail Clerk</b></td><td>Next 16</td><td class="mono">--page --ink --line</td><td>1440px, fluid gutter</td><td>System</td><td>hero + 5 numbered</td></tr>
+      <tr><td>GAP</td><td>Astro 7</td><td class="mono">--bg --text --b2 --acc</td><td>1136px, <span class="mono">--pad</span></td><td>System, dark fallback</td><td>hero + how, packages, terminal, safe</td></tr>
+      <tr><td>Recall</td><td>Astro 7</td><td class="mono">--bg --text --b2 --acc</td><td>1136px</td><td>System, dark fallback</td><td>hero + how</td></tr>
+      <tr><td>Ecko</td><td>Astro 7</td><td class="mono">--bg --text --b2 --acc</td><td>1136px</td><td>System, dark fallback</td><td>hero + how, control</td></tr>
+      <tr><td>DoSkills</td><td>Astro 7</td><td class="mono">--bg --text + factory.css</td><td>1136px</td><td>System, dark fallback</td><td>hero + how, safe</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lede lede--sm">The four Atlas sites already share a header, footer and token file with each other. Mail Clerk shares the ideas but none of the names, widths or section order. The mapping table in DESIGN.md section 2 bridges the names; the skeleton in section 5 fixes the order.</p>
+</section>
+
+<section class="column section" aria-labelledby="graphics">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">08</span><div><h2 id="graphics" class="display-2">Header graphics</h2><p class="lede lede--sm">Four graphics per project, one recipe. The cards and banner below were made by graphics/make.mjs from a skin file.</p></div></header>
+  <ol class="cells cells--4">
+    <li class="cell"><div class="cell__top"><span>01</span><span class="chip">hand drawn</span></div><h3>Hero art</h3><p>The product's own objects as a small working machine, in SVG with tokens. Isometric kit in patterns/react/iso.tsx.</p></li>
+    <li class="cell"><div class="cell__top"><span>02</span><span class="chip chip--ink">generated</span></div><h3>Open Graph card</h3><p>1200 x 630 PNG under 300 KB, for link previews.</p></li>
+    <li class="cell"><div class="cell__top"><span>03</span><span class="chip chip--ink">generated</span></div><h3>Social preview</h3><p>1280 x 640 PNG for the GitHub repo card.</p></li>
+    <li class="cell"><div class="cell__top"><span>04</span><span class="chip chip--ink">generated</span></div><h3>README banner</h3><p>The name in figlet "ANSI Shadow", first thing in the README.</p></li>
+  </ol>
+  <div class="spec">
+    <figure style="margin:0 0 8px"><img src="graphics/examples/poncho-og.png" alt="Poncho Open Graph card: paper background, the name in large type, a stack of isometric blocks with an orange-red cap" style="display:block;width:100%;border:1px solid var(--ink)"><figcaption class="eyebrow" style="margin-top:10px">skins/poncho.json · default block art</figcaption></figure>
+    <figure style="margin:0 0 8px"><img src="graphics/examples/mail-clerk-dark-og.png" alt="Mail Clerk Open Graph card in dark mode with an orange accent" style="display:block;width:100%;border:1px solid var(--ink)"><figcaption class="eyebrow" style="margin-top:10px">skins/mail-clerk.json --mode dark</figcaption></figure>
+  </div>
+  <div class="cells">
+    <div class="cell" style="background:var(--surface)"><span class="eyebrow eyebrow--ink">node graphics/make.mjs skins/poncho.json out</span></div>
+    <pre class="prompt scroll" style="white-space:pre;line-height:1.15;font-size:clamp(6px,1.25vw,12.5px)">██████╗  ██████╗ ███╗   ██╗ ██████╗██╗  ██╗ ██████╗
+██╔══██╗██╔═══██╗████╗  ██║██╔════╝██║  ██║██╔═══██╗
+██████╔╝██║   ██║██╔██╗ ██║██║     ███████║██║   ██║
+██╔═══╝ ██║   ██║██║╚██╗██║██║     ██╔══██║██║   ██║
+██║     ╚██████╔╝██║ ╚████║╚██████╗██║  ██║╚██████╔╝
+╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝╚═╝  ╚═╝ ╚═════╝</pre>
+  </div>
+</section>
+
+<section class="column section" aria-labelledby="prompt">
+  <header class="section-head"><span class="eyebrow eyebrow--ink">09</span><div><h2 id="prompt" class="display-2">Reusable prompt</h2><p class="lede lede--sm">Paste into a new session inside your project. Defaults: keep your skin, report only. Read the <a href="PROMPT.md">Markdown prompt</a> or the <a href="llms.txt">agent source map</a>.</p></div></header>
+  <div class="cells">
+    <div class="cell" style="flex-direction:row;justify-content:space-between;align-items:center;background:var(--surface)"><span class="eyebrow eyebrow--ink">PROMPT.md</span><button class="btn-primary btn-sm" id="copy" type="button">Copy prompt</button></div>
+    <pre class="prompt" id="prompt-text">Analyze this project's website and bring it in line with the Poncho design system.
+
+Inputs
+- Reference: https://poncho.edheltzel.codes
+- Source: https://github.com/edheltzel/Poncho (branch: master). Read https://poncho.edheltzel.codes/llms.txt first; raw files are at https://poncho.edheltzel.codes/.
+- Target: this repository's website (find it: src/app, site/, src/pages)
+- Skin: keep this project's colours, fonts and hero art (or: adopt the reference skin)
+- Scope: report only (or: report and migrate)
+
+Do this, in order
+1. Read the target's own agent rules first (AGENTS.md and any closer ones). They win on local detail.
+2. Inventory the target site from the code, not from memory: framework and version, token names and values (light and dark), fonts, container width and gutters, section rhythm, header, hero, section head, grids, buttons, footer, motion and reduced-motion handling, theme switch and its storage key. Also list its header graphics: hero art, og.png, GitHub social preview, README banner, and how each is made today.
+3. If another tab or agent is changing the site right now, ask it what is final and what is still moving, and do not edit the files it holds.
+4. Fetch DESIGN.md, GRAPHICS.md and patterns/README.md from the reference source before comparing. Record each difference as: same, skin (allowed to differ), or drift (should match and does not). If the reference is unavailable, report the failed URL; do not invent its rules.
+5. If Scope is "report only", stop after the comparison. Return the drift table and proposed changes without writing files, installing dependencies or generating graphics.
+6. For "report and migrate", download https://poncho.edheltzel.codes/poncho.zip into a fresh scratch directory. Record the archive SHA-256 and extract there, never over the target. Copy DESIGN.md into the target, keeping sections 1 to 8 word for word; fill in section 9 and save the project's skin as skins/&lt;project&gt;.md and skins/&lt;project&gt;.json.
+7. Copy patterns/ into the target as design/patterns. Import tokens.css then patterns.css from that actual location; the optional Tailwind v4 entry is design/patterns/tailwind.css. Use react/patterns.tsx and next/font for Next.js, astro/*.astro for Astro, or plain HTML classes. Preserve the target's framework. Set skin values only in tokens.css; never edit patterns.css per project. Rebuild in skeleton order: header, hero, numbered sections, closing line, footer.
+8. Following GRAPHICS.md, draw the project's own hero art. Copy graphics/make.mjs and graphics/fonts/ into the target as design/graphics/make.mjs and design/graphics/fonts/, then run node design/graphics/make.mjs skins/&lt;project&gt;.json design/graphics/out/&lt;project&gt;. Use Node 22 or newer; PNGs need rsvg-convert and the text banner needs figlet. Wire og.png (1200x630) and social-preview.png (1280x640). Report missing tools and skipped exports. Never copy another project's hero art, copy or wordmark.
+9. Prove the migration in the running target: screenshots at 375, 768 and 1280 wide, light and dark, plus reduced motion. Check overflow and overlaps. Run the target's available typecheck, lint and tests; report failures and unavailable checks. Produce and open one visual page (design/index.html or the harness's native view) showing tokens, type, patterns, skeleton, motion, graphics and before/after drift.
+
+Rules
+- Research current docs for the target's framework version before writing code.
+- Plain words, no em dashes, no code comments.
+- Do not commit, push or deploy unless I ask.
+- Report: what matches, what you changed, what is still drift and why, and the path of the visual page.
+</pre>
+  </div>
+  <div class="closing"><p class="display-3">Change the Skin. Keep everything else.</p><a class="btn btn-lg" href="#top">Back to top</a></div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="column site-footer__bar"><span class="wordmark">Poncho</span><p><a href="README.md">Start here</a> · <a href="DESIGN.md">Design rules</a> · <a href="GRAPHICS.md">Graphics</a> · <a href="patterns/README.md">Setup</a> · <a href="llms.txt">For agents</a> · <a href="https://github.com/edheltzel/Poncho/tree/master">Source</a></p></div></footer>
+
+<script>
+var b=document.getElementById("theme"),r=document.documentElement;
+function sync(){var d=r.dataset.theme==="dark";b.setAttribute("aria-pressed",String(d));}
+b.addEventListener("click",function(){r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("poncho-theme",r.dataset.theme)}catch(e){}sync()});sync();
+var c=document.getElementById("copy");
+c.addEventListener("click",function(){navigator.clipboard.writeText(document.getElementById("prompt-text").textContent).then(function(){c.textContent="Copied";setTimeout(function(){c.textContent="Copy prompt"},1600)})});
+</script>
+</body>
+</html>

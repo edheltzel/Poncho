@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Poncho</title>
+  <style>
+    :root { --ink: #121210; --accent: #e94e1b; }
+    @media (prefers-color-scheme: dark) { :root { --ink: #ffa286; --accent: #ff7043; --seam: #24221e; } }
+  </style>
+  <g fill="var(--accent)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 22C16 24 14 27 10 33L3 44Q11 46 15 53Q18 57 32 61Q46 57 49 53Q53 46 61 44L54 33C50 27 48 24 42 22Z"/>
+    <path fill="none" stroke="var(--seam, var(--ink))" d="M15 53Q20 42 22 34M49 53Q44 42 42 34M32 26V60"/>
+    <path d="M32 26C25 24 19 23 20 17C21 9 25 4 32 3C39 4 43 9 44 17C45 23 39 24 32 26Z"/>
+    <path fill="#24221e" stroke="none" d="M24 18Q25 11 32 10Q39 11 40 18Q40 21 32 24Q24 21 24 18Z"/>
+  </g>
+</svg>

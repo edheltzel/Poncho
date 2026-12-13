@@ -1,0 +1,6 @@
+graphics/out/
+.DS_Store
+.wrangler/
+.empryo/
+todo.txt
+done.txt
