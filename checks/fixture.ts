@@ -79,8 +79,12 @@ export const stats: { label: string; items: StatProps[] } = {
 
 export const regress = {
   callouts: [
-    { tone: "note" as const, body: "First untitled note." },
-    { tone: "note" as const, body: "Second untitled note." },
+    { tone: "note" as const, id: "r-note-1", body: "First untitled note." },
+    { tone: "note" as const, id: "r-note-2", body: "Second untitled note." },
+  ],
+  collide: [
+    { tone: "tip" as const, code: "alpha" },
+    { tone: "tip" as const, code: "beta" },
   ],
   figures: [{ caption: "Set by hand", number: 2 }, { caption: "Numbered by the counter" }],
   stat: { label: "Huge", value: "1,234,567,890,123,456,789" },

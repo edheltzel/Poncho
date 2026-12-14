@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { chromium, type Browser } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { assertUniqueBlockIds } from "../patterns/document";
-import { regressionSamples, samples, Showcase } from "./samples";
+import { collisionSamples, regressionSamples, samples, Showcase } from "./samples";
 import { browserRegressions, staticRegressions } from "./regress";
 import { mdxSmoke } from "./mdx";
 
@@ -45,7 +45,7 @@ function parity(): boolean {
     console.log(`parity: FAIL ${(e as Error).message}`);
     ok = false;
   }
-  for (const [name, el] of Object.entries(all)) {
+  for (const [name, el] of Object.entries({ ...all, ...collisionSamples })) {
     const a = found.get(name);
     const r = normalizeHtml(renderToStaticMarkup(el));
     if (a === undefined) { console.log(`parity ${name}: missing in Astro output`); ok = false; continue; }
@@ -56,7 +56,7 @@ function parity(): boolean {
     while (i < n.length && n[i] === r[i]) i++;
     console.log(`parity ${name}: differs at ${i}\n  react: ${r.slice(Math.max(0, i - 80), i + 120)}\n  astro: ${n.slice(Math.max(0, i - 80), i + 120)}`);
   }
-  for (const name of found.keys()) if (!(name in all)) { console.log(`parity ${name}: missing in React samples`); ok = false; }
+  for (const name of found.keys()) if (!(name in all) && !(name in collisionSamples)) { console.log(`parity ${name}: missing in React samples`); ok = false; }
   return ok;
 }
 

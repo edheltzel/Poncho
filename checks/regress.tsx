@@ -2,8 +2,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Browser } from "playwright";
-import { assertUniqueBlockIds, diffLines } from "../patterns/document";
-import { regressionSamples } from "./samples";
+import * as doc from "../patterns/document";
+import { collisionSamples, regressionSamples } from "./samples";
 
 type Result = [string, boolean, string?];
 
@@ -22,11 +22,14 @@ export function staticRegressions(): boolean {
   const results: Result[] = [];
   const callouts = renderToStaticMarkup(regressionSamples["r-callouts"]);
   const dupes = duplicateIds(callouts);
-  results.push(["R1 untitled callouts with different bodies get different ids", dupes.length === 0, dupes.join(", ")]);
-  let threw = false;
-  try { assertUniqueBlockIds('<div data-block-id="a"></div><div data-block-id="a"></div>'); } catch { threw = true; }
-  results.push(["R1 assertUniqueBlockIds throws on a duplicate", threw]);
-  const kinds = diffLines("--- a/src/count.ts\n+++ b/src/count.ts\n@@ -1,3 +1,3 @@\n let count = 1;\n---count;\n+++count;\n export { count };\n").map((l) => l.kind).join(",");
+  results.push(["R1 callouts with explicit ids keep them", dupes.length === 0 && callouts.includes('id="r-note-1"'), dupes.join(", ")]);
+  let message = "";
+  try { doc.assertUniqueBlockIds(renderToStaticMarkup(collisionSamples["r-collide"])); } catch (e) { message = (e as Error).message; }
+  results.push(["R1a untitled same-tone callouts collide and the check asks for an explicit id", /add an explicit id/i.test(message), message || "no error"]);
+  const seed = (doc as Record<string, unknown>).blockSeed as ((...parts: (string | number | undefined)[]) => string) | undefined;
+  const seedOk = typeof seed === "function" && seed("now here") !== seed("nowhere") && seed("a  b\n c") === seed("a b c") && seed("tip", undefined) === seed("tip", "");
+  results.push(["R1b blockSeed keeps word breaks and collapses whitespace", seedOk, typeof seed === "function" ? "" : "blockSeed missing"]);
+  const kinds = doc.diffLines("--- a/src/count.ts\n+++ b/src/count.ts\n@@ -1,3 +1,3 @@\n let count = 1;\n---count;\n+++count;\n export { count };\n").map((l) => l.kind).join(",");
   results.push(["R3 ---count; and +++count; inside a hunk are del and add", kinds === "meta,meta,hunk,same,del,add,same", kinds]);
   return report("regress", results);
 }
@@ -46,7 +49,7 @@ export function regressionPage(): string {
 </head>
 <body>
 <main class="column"><article class="doc">
-<p><a id="jump" href="#rt-b-target">Jump to the second tab</a></p>
+<p><a id="jump" href="#rt-b-target">Jump to the second tab</a> <a id="jump-blank" href="#rt-b-target" target="_blank">Open the second tab in a new window</a></p>
 <div style="height:2600px"></div>
 ${body}
 <div style="height:1200px"></div>
@@ -78,6 +81,11 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   await page.evaluate(() => scrollTo(0, 0));
   await page.click("#jump");
   results.push(["R2 same link again after switching tabs opens and scrolls", await targetShown()]);
+  await page.getByRole("tab", { name: "Alpha" }).click();
+  const [popup] = await Promise.all([ctx.waitForEvent("page"), page.click("#jump-blank")]);
+  await popup.close();
+  const stayed = await page.evaluate(() => (document.getElementById("rt-a") as HTMLElement).hidden === false && (document.getElementById("rt-b") as HTMLElement).hidden === true);
+  results.push(["R2 a target=_blank fragment link leaves this page's tabs alone", stayed]);
   const captions = await page.locator(".doc-figure figcaption").evaluateAll((els) => els.map((el) => {
     const n = el.querySelector(".doc-figure__n")!;
     const before = getComputedStyle(n, "::before").content;

@@ -25,7 +25,8 @@ import * as fx from '../../../fixture';
 <x-fx data-name="tree"><FileTree {...fx.tree} /></x-fx>
 <x-fx data-name="stats"><Stats label={fx.stats.label}>{fx.stats.items.map((s) => <Stat {...s} />)}</Stats></x-fx>
 <x-fx data-name="doc"><Doc id="doc-sample"><h3>{fx.prose.heading}</h3><p>{fx.prose.lead}</p><ul>{fx.prose.items.map((i) => <li>{i}</li>)}</ul></Doc></x-fx>
-<x-fx data-name="r-callouts">{fx.regress.callouts.map((c) => <Callout tone={c.tone}><p>{c.body}</p></Callout>)}</x-fx>
+<x-fx data-name="r-callouts">{fx.regress.callouts.map((c) => <Callout id={c.id} tone={c.tone}><p>{c.body}</p></Callout>)}</x-fx>
+<x-fx data-name="r-collide">{fx.regress.collide.map((c) => <Callout tone={c.tone}><Code code={c.code} /></Callout>)}</x-fx>
 <x-fx data-name="r-figures"><Doc>{fx.regress.figures.map((f) => <Figure caption={f.caption} number={f.number}><p>{f.caption}</p></Figure>)}</Doc></x-fx>
 <x-fx data-name="r-stats"><Stats label={fx.regress.stat.label}><Stat label={fx.regress.stat.label} value={fx.regress.stat.value} /></Stats></x-fx>
 <x-fx data-name="r-diff"><Diff {...fx.regress.diff} /></x-fx>
