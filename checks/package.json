@@ -9,11 +9,14 @@
     "showcase": "NODE_PATH=$PWD/node_modules bun run.tsx showcase",
     "verify": "NODE_PATH=$PWD/node_modules bun run.tsx verify",
     "shots": "NODE_PATH=$PWD/node_modules bun run.tsx shots",
+    "regress": "NODE_PATH=$PWD/node_modules bun run.tsx regress",
+    "mdx": "NODE_PATH=$PWD/node_modules bun run.tsx mdx",
     "axe": "NODE_PATH=$PWD/node_modules bun run.tsx axe",
     "check": "bun run typecheck && bun run astro && NODE_PATH=$PWD/node_modules bun run.tsx all"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@mdx-js/mdx": "3.1.1",
     "@types/bun": "1.4.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

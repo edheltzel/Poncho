@@ -77,6 +77,17 @@ export const stats: { label: string; items: StatProps[] } = {
   ],
 };
 
+export const regress = {
+  callouts: [
+    { tone: "note" as const, body: "First untitled note." },
+    { tone: "note" as const, body: "Second untitled note." },
+  ],
+  figures: [{ caption: "Set by hand", number: 2 }, { caption: "Numbered by the counter" }],
+  stat: { label: "Huge", value: "1,234,567,890,123,456,789" },
+  diff: { file: "src/count.ts", patch: "--- a/src/count.ts\n+++ b/src/count.ts\n@@ -1,3 +1,3 @@\n let count = 1;\n---count;\n+++count;\n export { count };\n" },
+  tabs: { label: "Regression tabs", id: "rt", items: [{ id: "rt-a", label: "Alpha", body: "First panel." }, { id: "rt-b", label: "Beta", body: "Second panel.", target: "rt-b-target" }] },
+};
+
 export const prose = {
   heading: "Billing retry",
   lead: "We retry failed charges four times over seven days. Each attempt reuses the charge id with the attempt number as an idempotency key.",

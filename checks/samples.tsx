@@ -38,6 +38,18 @@ export const samples: Record<string, ReactElement> = {
   ),
 };
 
+export const regressionSamples: Record<string, ReactElement> = {
+  "r-callouts": <>{fx.regress.callouts.map((c) => <Callout key={c.body} tone={c.tone}><p>{c.body}</p></Callout>)}</>,
+  "r-figures": <Doc>{fx.regress.figures.map((f) => <Figure key={f.caption} caption={f.caption} number={f.number}><p>{f.caption}</p></Figure>)}</Doc>,
+  "r-stats": <Stats label={fx.regress.stat.label}><Stat label={fx.regress.stat.label} value={fx.regress.stat.value} /></Stats>,
+  "r-diff": <Diff {...fx.regress.diff} />,
+  "r-tabs": (
+    <Tabs label={fx.regress.tabs.label} id={fx.regress.tabs.id}>
+      {fx.regress.tabs.items.map((t) => <Tab key={t.id} id={t.id} label={t.label}><p id={t.target}>{t.body}</p></Tab>)}
+    </Tabs>
+  ),
+};
+
 const order: [string, string[]][] = [
   ["Callout", ["callout-note", "callout-tip", "callout-warn", "callout-stop"]],
   ["Figure", ["figure"]],

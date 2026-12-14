@@ -3,7 +3,10 @@ import { join, normalize, resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { chromium, type Browser } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
-import { samples, Showcase } from "./samples";
+import { assertUniqueBlockIds } from "../patterns/document";
+import { regressionSamples, samples, Showcase } from "./samples";
+import { browserRegressions, staticRegressions } from "./regress";
+import { mdxSmoke } from "./mdx";
 
 const root = resolve(import.meta.dir, "..");
 const out = join(import.meta.dir, "out");
@@ -33,9 +36,16 @@ function normalizeHtml(html: string): string {
 
 function parity(): boolean {
   const astro = readFileSync(join(out, "astro", "index.html"), "utf8");
-  const found = new Map([...astro.matchAll(/<x-fx data-name="([\w-]+)">([\s\S]*?)<\/x-fx>/g)].map((m) => [m[1], m[2]]));
   let ok = true;
-  for (const [name, el] of Object.entries(samples)) {
+  const found = new Map([...astro.matchAll(/<x-fx data-name="([\w-]+)">([\s\S]*?)<\/x-fx>/g)].map((m) => [m[1], m[2]]));
+  const all = { ...samples, ...regressionSamples };
+  try {
+    assertUniqueBlockIds(Object.values(all).map((el) => renderToStaticMarkup(el)).join(""));
+  } catch (e) {
+    console.log(`parity: FAIL ${(e as Error).message}`);
+    ok = false;
+  }
+  for (const [name, el] of Object.entries(all)) {
     const a = found.get(name);
     const r = normalizeHtml(renderToStaticMarkup(el));
     if (a === undefined) { console.log(`parity ${name}: missing in Astro output`); ok = false; continue; }
@@ -46,7 +56,7 @@ function parity(): boolean {
     while (i < n.length && n[i] === r[i]) i++;
     console.log(`parity ${name}: differs at ${i}\n  react: ${r.slice(Math.max(0, i - 80), i + 120)}\n  astro: ${n.slice(Math.max(0, i - 80), i + 120)}`);
   }
-  for (const name of found.keys()) if (!(name in samples)) { console.log(`parity ${name}: missing in React samples`); ok = false; }
+  for (const name of found.keys()) if (!(name in all)) { console.log(`parity ${name}: missing in React samples`); ok = false; }
   return ok;
 }
 
@@ -118,6 +128,7 @@ async function shots(browser: Browser, base: string): Promise<boolean> {
   const dir = join(out, "shots");
   mkdirSync(dir, { recursive: true });
   const names: string[] = [];
+  let ok = true;
   for (const theme of ["light", "dark"]) {
     for (const width of [375, 1280]) {
       const { context, page } = await openPage(browser, base, theme, width);
@@ -128,7 +139,7 @@ async function shots(browser: Browser, base: string): Promise<boolean> {
         names.push(file);
       }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-      if (overflow) console.log(`shots: page overflows horizontally at ${theme} ${width}`);
+      if (overflow) { console.log(`shots: FAIL page overflows horizontally at ${theme} ${width}`); ok = false; }
       await page.addStyleTag({ content: ".site-header { position: static; }" });
       await page.locator('section[aria-labelledby="documents"]').screenshot({ path: join(dir, `${theme}-${width}-section.png`), animations: "disabled" });
       await context.close();
@@ -140,7 +151,7 @@ async function shots(browser: Browser, base: string): Promise<boolean> {
     await context.close();
   }
   console.log(`shots: ${names.length + 6} images in ${dir}`);
-  return true;
+  return ok;
 }
 
 async function axe(browser: Browser, base: string): Promise<boolean> {
@@ -188,7 +199,8 @@ async function browserChecks(which: "shots" | "axe" | "both"): Promise<boolean> 
     const a = which !== "axe" ? await shots(browser, base) : true;
     const b = which !== "shots" ? await axe(browser, base) : true;
     const c = which === "both" ? await tabsBehavior(browser, base) : true;
-    return a && b && c;
+    const d = which === "both" ? await browserRegressions(browser, base) : true;
+    return a && b && c && d;
   } finally {
     await browser.close();
     server.stop(true);
@@ -202,6 +214,8 @@ else if (cmd === "showcase") ok = showcase(true);
 else if (cmd === "verify") ok = [showcase(false), uniqueIds(), promptParity()].every(Boolean);
 else if (cmd === "shots") ok = await browserChecks("shots");
 else if (cmd === "axe") ok = await browserChecks("axe");
-else if (cmd === "all") ok = [parity(), showcase(false), uniqueIds(), promptParity(), await browserChecks("both")].every(Boolean);
+else if (cmd === "regress") ok = [staticRegressions(), await (async () => { const server = serve(); const browser = await chromium.launch(); try { return await browserRegressions(browser, `http://127.0.0.1:${server.port}`); } finally { await browser.close(); server.stop(true); } })()].every(Boolean);
+else if (cmd === "mdx") ok = await mdxSmoke();
+else if (cmd === "all") ok = [parity(), staticRegressions(), await mdxSmoke(), showcase(false), uniqueIds(), promptParity(), await browserChecks("both")].every(Boolean);
 console.log(ok ? "PASS" : "FAIL");
 process.exit(ok ? 0 : 1);

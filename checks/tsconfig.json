@@ -26,6 +26,8 @@
     "../patterns/react/patterns.tsx",
     "fixture.ts",
     "samples.tsx",
-    "run.tsx"
+    "run.tsx",
+    "regress.tsx",
+    "mdx.tsx"
   ]
 }
