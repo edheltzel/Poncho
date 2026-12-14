@@ -6,7 +6,8 @@ rsync -rt --delete --delete-excluded --prune-empty-dirs \
   --include='/index.html' --include='/llms.txt' --include='/README.md' \
   --include='/AGENTS.md' --include='/DESIGN.md' --include='/GRAPHICS.md' \
   --include='/PROMPT.md' --include='/AUDIT.md' \
-  --include='/patterns/' --include='/patterns/*.css' --include='/patterns/README.md' \
+  --include='/patterns/' --include='/patterns/*.css' --include='/patterns/*.ts' --include='/patterns/*.js' \
+  --include='/patterns/VERSION' --include='/patterns/README.md' \
   --include='/patterns/react/' --include='/patterns/react/*.tsx' \
   --include='/patterns/astro/' --include='/patterns/astro/*.astro' \
   --include='/skins/' --include='/skins/*.json' --include='/skins/*.md' \

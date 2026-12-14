@@ -11,7 +11,12 @@ Shared building blocks for every project website. Plain CSS first, so the same c
 | `tailwind.css` | Optional. Imports both files and exposes the colours to Tailwind v4 (`bg-page`, `text-ink`, `border-line`). |
 | `react/patterns.tsx` | `SiteHeader`, `Hero`, `Section`, `Cells`, `Closing`, `SiteFooter`, `themeScript` for Next.js. Server components, no client code. |
 | `react/iso.tsx` | Isometric drawing kit for hero art: `project`, `Block`, `FrontText`, `TopText`, `SideText`, `Hatch`, `viewBoxFor`. Draw your own art with it; see `GRAPHICS.md`. |
-| `astro/*.astro` | The same seven pieces for Astro, using slots. |
+| `document.css` | Document components: prose, callout, figure, table, code, diff, tabs, steps, file tree, stats. Load after `patterns.css`. |
+| `document.ts` | Shared prop types and `blockId` for the document components. |
+| `react/document.tsx` | `Doc`, `Callout`, `Figure`, `Table`, `Code`, `Diff`, `Tabs`, `Tab`, `Steps`, `Step`, `FileTree`, `Stats`, `Stat`. Server components, no client code. |
+| `astro/*.astro` | The same landing pieces and document components for Astro, using slots. |
+| `tabs.js` | Optional module script that turns `poncho-tabs` into a keyboard tablist. Pages work without it. |
+| `VERSION` | The Poncho version this copy holds. |
 
 ## Adopt in Next.js
 
@@ -29,10 +34,18 @@ Shared building blocks for every project website. Plain CSS first, so the same c
 4. Put `<ThemeScript storageKey="<project>-theme" />` in `<head>`.
 5. Build the landing page from `astro/*.astro`.
 
+## Document pages
+
+Docs pages and Muse use the document components. Load `document.css` after `patterns.css` (the Tailwind entry already does). Render on the server: React with `renderToStaticMarkup` or as server components, Astro as usual. For tabs, add `<script type="module" src="/design/patterns/tabs.js"></script>`.
+
+With MDX, render the compiled content as `<Content components={{ Callout, Figure, Table, Code, Diff, Tabs, Tab, Steps, Step, FileTree, Stats, Stat }} />`, importing them from `react/document.tsx`.
+
+Every block root carries `id`, `data-block-id` and `data-block`. Without an `id` prop the id is a hash of the block kind and its text props, so it changes when that text changes. Pass `id` for anchors that must last, and keep ids unique on a page.
+
 ## Re-skin a project
 
 Change values in `tokens.css` only: the paper and ink pair, `--accent`, and the two font variables. Keep the token names. Never edit `patterns.css` per project; a pattern that needs to change, changes here for everyone.
 
 ## Adopters
 
-Mail Clerk (the source of the extraction) and DoSkills hold copies under `design/patterns`. A change here is copied outward to them.
+Mail Clerk (the source of the extraction) and DoSkills hold copies under `design/patterns`. A change here is copied outward to them. Each copy keeps `VERSION`, so a site shows which Poncho it holds.
