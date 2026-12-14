@@ -67,19 +67,8 @@ export function diffLines(patch: string): DiffLine[] {
   });
 }
 
-export function plainText(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
-}
-
-export function textSeed(text: string): string {
-  return text.replace(/\s+/g, "");
+export function blockSeed(...parts: (string | number | undefined)[]): string {
+  return parts.map((part) => String(part ?? "").replace(/\s+/g, " ").trim()).join("|");
 }
 
 export function duplicateBlockIds(html: string): string[] {
@@ -90,7 +79,7 @@ export function duplicateBlockIds(html: string): string[] {
 
 export function assertUniqueBlockIds(html: string): void {
   const dupes = duplicateBlockIds(html);
-  if (dupes.length) throw new Error(`Duplicate data-block-id: ${dupes.join(", ")}. Pass an explicit id to these blocks.`);
+  if (dupes.length) throw new Error(`Duplicate data-block-id: ${dupes.join(", ")}. Add an explicit id to each of these blocks.`);
 }
 
 export function treeSeed(entries: TreeEntry[]): string {
