@@ -49,11 +49,15 @@ export function regressionPage(): string {
 </head>
 <body>
 <main class="column"><article class="doc">
-<p><a id="jump" href="#rt-b-target">Jump to the second tab</a> <a id="jump-blank" href="#rt-b-target" target="_blank">Open the second tab in a new window</a></p>
+<p><a id="jump" href="#rt-b-target">Jump to the second tab</a> <a id="jump-blank" href="#rt-b-target" target="_blank">Open the second tab in a new window</a> <span data-stop><a id="jump-stop" href="#rt-b-target">Jump through a stopPropagation handler</a></span> <span data-cancel><a id="jump-cancel" href="#rt-b-target">Jump through a preventDefault handler</a></span></p>
 <div style="height:2600px"></div>
 ${body}
 <div style="height:1200px"></div>
 </article></main>
+<script>
+document.querySelector("[data-stop]").addEventListener("click", (e) => e.stopPropagation());
+document.querySelector("[data-cancel]").addEventListener("click", (e) => e.preventDefault());
+</script>
 </body>
 </html>
 `;
@@ -86,6 +90,17 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   await popup.close();
   const stayed = await page.evaluate(() => (document.getElementById("rt-a") as HTMLElement).hidden === false && (document.getElementById("rt-b") as HTMLElement).hidden === true);
   results.push(["R2 a target=_blank fragment link leaves this page's tabs alone", stayed]);
+  await page.getByRole("tab", { name: "Alpha" }).click();
+  await page.evaluate(() => scrollTo(0, 0));
+  const hashBefore = await page.evaluate(() => location.hash);
+  await page.click("#jump-stop");
+  results.push(["R2 same fragment again through a stopPropagation handler opens and scrolls", await targetShown(), `hash before ${hashBefore}`]);
+  await page.getByRole("tab", { name: "Alpha" }).click();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click("#jump-cancel");
+  await page.waitForTimeout(200);
+  const kept = await page.evaluate(() => (document.getElementById("rt-a") as HTMLElement).hidden === false && (document.getElementById("rt-b") as HTMLElement).hidden === true);
+  results.push(["R2 a link cancelled with preventDefault leaves the tabs alone", kept]);
   const captions = await page.locator(".doc-figure figcaption").evaluateAll((els) => els.map((el) => {
     const n = el.querySelector(".doc-figure__n")!;
     const before = getComputedStyle(n, "::before").content;

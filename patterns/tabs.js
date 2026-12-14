@@ -37,16 +37,19 @@ class PonchoTabs extends HTMLElement {
     panels[0].before(list);
     this.onHash = () => this.reveal(fragment(location.hash), true);
     this.onClick = (e) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target instanceof Element ? e.target.closest("a[href*='#']") : null;
       if (!link || link.hasAttribute("download")) return;
       const target = (link.getAttribute("target") ?? "").trim().toLowerCase();
       if (target && target !== "_self") return;
       if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return;
-      this.reveal(fragment(link.hash), false);
+      const id = fragment(link.hash);
+      setTimeout(() => {
+        if (!e.defaultPrevented) this.reveal(id, true);
+      });
     };
     addEventListener("hashchange", this.onHash);
-    document.addEventListener("click", this.onClick);
+    document.addEventListener("click", this.onClick, true);
     this.select(0, false);
     this.dataset.ready = "";
     this.reveal(fragment(location.hash), true);
@@ -54,7 +57,7 @@ class PonchoTabs extends HTMLElement {
 
   disconnectedCallback() {
     removeEventListener("hashchange", this.onHash);
-    document.removeEventListener("click", this.onClick);
+    document.removeEventListener("click", this.onClick, true);
   }
 
   reveal(id, scroll) {
