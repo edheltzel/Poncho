@@ -97,7 +97,7 @@ mark.doc-code__line { background: color-mix(in srgb, var(--accent) 14%, transpar
 .doc-tree__note { margin-left: 12px; color: var(--muted); font-family: var(--font-sans); font-size: 12.5px; }
 
 .doc-stats__list { display: flex; flex-wrap: wrap; gap: 1px; margin: 0; padding: 1px; }
-.doc-stat { flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: var(--page); box-shadow: 0 0 0 1px var(--ink); }
+.doc-stat { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: var(--page); box-shadow: 0 0 0 1px var(--ink); }
 .doc-stat dt { color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .doc-stat dd { margin: 0; }
 .doc-stat__value { font-family: var(--font-mono); font-size: clamp(26px, 3vw, 36px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }

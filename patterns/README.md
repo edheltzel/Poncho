@@ -40,7 +40,7 @@ Docs pages and Muse use the document components. Load `document.css` after `patt
 
 With MDX, render the compiled content as `<Content components={{ Callout, Figure, Table, Code, Diff, Tabs, Tab, Steps, Step, FileTree, Stats, Stat }} />`, importing them from `react/document.tsx`.
 
-Every block root carries `id`, `data-block-id` and `data-block`. Without an `id` prop the id is a hash of the block kind and its text props, so it changes when that text changes. Pass `id` for anchors that must last, and keep ids unique on a page.
+Every block root carries `id`, `data-block-id` and `data-block`. Without an `id` prop the id is a hash of the block kind and its text props (a callout also hashes its body text), so it changes when that text changes. Pass `id` for anchors that must last. Call `assertUniqueBlockIds(html)` from `document.ts` on rendered pages in development and tests; it throws on a repeated `data-block-id`. A figure with `number` sets the counter, so later figures continue from it.
 
 ## Re-skin a project
 

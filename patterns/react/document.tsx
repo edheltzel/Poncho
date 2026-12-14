@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import {
-  codeLines, diffLines, resolveId, statusLabel, toneLabel, treeSeed,
+  codeLines, diffLines, resolveId, statusLabel, textSeed, toneLabel, treeSeed,
   type CalloutProps, type CodeProps, type DiffProps, type DocProps, type FigureProps, type FileTreeProps,
   type StatProps, type StatsProps, type StepProps, type StepsProps, type TableProps, type TabProps, type TabsProps, type TreeEntry,
 } from "../document";
@@ -15,12 +15,20 @@ declare module "react" {
 
 type Kids = { children?: ReactNode };
 
+function textOf(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number" || typeof node === "bigint") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return "";
+}
+
 export function Doc({ id, children }: DocProps & Kids) {
   return <article className="doc" id={id}>{children}</article>;
 }
 
 export function Callout({ tone = "note", title, id, children }: CalloutProps & Kids) {
-  const bid = resolveId("callout", id, `${tone}|${title ?? ""}`);
+  const bid = resolveId("callout", id, `${tone}|${title ?? ""}|${textSeed(textOf(children))}`);
   return (
     <div className="doc-callout" id={bid} data-block-id={bid} data-block="callout" data-tone={tone} role="note">
       <p className="doc-callout__head"><span className="doc-callout__tone">{toneLabel[tone]}</span>{title ? <span className="doc-callout__title">{title}</span> : null}</p>
@@ -32,7 +40,7 @@ export function Callout({ tone = "note", title, id, children }: CalloutProps & K
 export function Figure({ caption, number, id, children }: FigureProps & Kids) {
   const bid = resolveId("figure", id, caption);
   return (
-    <figure className="doc-figure" id={bid} data-block-id={bid} data-block="figure">
+    <figure className="doc-figure" id={bid} data-block-id={bid} data-block="figure" style={number ? { counterSet: `figure ${number}` } : undefined}>
       <div className="doc-figure__body">{children}</div>
       <figcaption><span className="doc-figure__n">{number ? `Figure ${number}` : null}</span>{caption}</figcaption>
     </figure>

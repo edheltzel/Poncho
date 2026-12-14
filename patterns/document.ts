@@ -42,13 +42,55 @@ export function codeLines(code: string): string[] {
 }
 
 export function diffLines(patch: string): DiffLine[] {
-  return codeLines(patch).map((text) => {
-    if (text.startsWith("+++") || text.startsWith("---") || text.startsWith("diff ") || text.startsWith("index ")) return { kind: "meta", text };
+  let oldLeft = 0;
+  let newLeft = 0;
+  return codeLines(patch).map((text): DiffLine => {
+    if (text.startsWith("\\")) return { kind: "meta", text };
+    if (oldLeft > 0 || newLeft > 0) {
+      if (text.startsWith("+")) { newLeft--; return { kind: "add", text }; }
+      if (text.startsWith("-")) { oldLeft--; return { kind: "del", text }; }
+      oldLeft--;
+      newLeft--;
+      return { kind: "same", text };
+    }
+    const hunk = text.match(/^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/);
+    if (hunk) {
+      oldLeft = Number(hunk[1] ?? 1);
+      newLeft = Number(hunk[2] ?? 1);
+      return { kind: "hunk", text };
+    }
     if (text.startsWith("@@")) return { kind: "hunk", text };
+    if (/^(diff |index |--- |\+\+\+ )/.test(text)) return { kind: "meta", text };
     if (text.startsWith("+")) return { kind: "add", text };
     if (text.startsWith("-")) return { kind: "del", text };
     return { kind: "same", text };
   });
+}
+
+export function plainText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+export function textSeed(text: string): string {
+  return text.replace(/\s+/g, "");
+}
+
+export function duplicateBlockIds(html: string): string[] {
+  const counts = new Map<string, number>();
+  for (const m of html.matchAll(/\sdata-block-id="([^"]+)"/g)) counts.set(m[1], (counts.get(m[1]) ?? 0) + 1);
+  return [...counts].filter(([, n]) => n > 1).map(([id]) => id);
+}
+
+export function assertUniqueBlockIds(html: string): void {
+  const dupes = duplicateBlockIds(html);
+  if (dupes.length) throw new Error(`Duplicate data-block-id: ${dupes.join(", ")}. Pass an explicit id to these blocks.`);
 }
 
 export function treeSeed(entries: TreeEntry[]): string {

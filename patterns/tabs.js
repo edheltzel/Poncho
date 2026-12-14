@@ -35,23 +35,32 @@ class PonchoTabs extends HTMLElement {
       this.select(next, true);
     });
     panels[0].before(list);
-    this.onHash = () => this.openHash();
+    this.onHash = () => this.reveal(fragment(location.hash), true);
+    this.onClick = (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest("a[href*='#']") : null;
+      if (!link || link.origin !== location.origin || link.pathname !== location.pathname) return;
+      this.reveal(fragment(link.hash), false);
+    };
     addEventListener("hashchange", this.onHash);
+    document.addEventListener("click", this.onClick, true);
     this.select(0, false);
-    this.openHash();
     this.dataset.ready = "";
+    this.reveal(fragment(location.hash), true);
   }
 
   disconnectedCallback() {
-    if (this.onHash) removeEventListener("hashchange", this.onHash);
+    removeEventListener("hashchange", this.onHash);
+    document.removeEventListener("click", this.onClick, true);
   }
 
-  openHash() {
-    const id = decodeURIComponent(location.hash.slice(1));
+  reveal(id, scroll) {
     if (!id) return;
     const target = document.getElementById(id);
-    const i = this.panels.findIndex((p) => p === target || p.contains(target));
-    if (i >= 0) this.select(i, false);
+    const i = target ? this.panels.findIndex((p) => p.contains(target)) : -1;
+    if (i < 0) return;
+    this.select(i, false);
+    if (scroll) target.scrollIntoView({ block: "start" });
   }
 
   select(i, focus) {
@@ -62,6 +71,15 @@ class PonchoTabs extends HTMLElement {
       this.panels[j].hidden = !on;
     });
     if (focus) this.tabs[i].focus();
+  }
+}
+
+function fragment(hash) {
+  const raw = hash.slice(1);
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
   }
 }
 
