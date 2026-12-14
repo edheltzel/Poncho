@@ -1,0 +1,65 @@
+import type { ReactElement } from "react";
+import { Callout, Code, Diff, Doc, Figure, FileTree, Stat, Stats, Step, Steps, Tab, Table, Tabs } from "../patterns/react/document";
+import * as fx from "./fixture";
+
+function FlowArt() {
+  return (
+    <svg viewBox="0 0 360 64" role="img" aria-label={fx.figure.nodes.join(" to ")} width="360" height="64">
+      {fx.figure.nodes.map((n, i) => (
+        <g key={n}>
+          <rect x={4 + i * 124} y="12" width="104" height="40" fill="var(--panel)" stroke="var(--ink)" />
+          <text x={56 + i * 124} y="37" textAnchor="middle" fill="var(--ink)" fontSize="13">{n}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export const samples: Record<string, ReactElement> = {
+  ...Object.fromEntries(fx.callouts.map((c) => [`callout-${c.tone}`, <Callout tone={c.tone} title={c.title}><p>{c.body}</p></Callout>])),
+  figure: <Figure caption={fx.figure.caption}><FlowArt /></Figure>,
+  table: <Table {...fx.table} />,
+  code: <Code {...fx.code} />,
+  diff: <Diff {...fx.diff} />,
+  tabs: (
+    <Tabs label={fx.tabs.label} id={fx.tabs.id}>
+      {fx.tabs.items.map((t) => <Tab key={t.id} id={t.id} label={t.label}><p>{t.body}</p>{t.code ? <Code {...t.code} /> : null}</Tab>)}
+    </Tabs>
+  ),
+  steps: <Steps label={fx.steps.label}>{fx.steps.items.map((s) => <Step key={s.title} title={s.title} status={s.status}><p>{s.body}</p></Step>)}</Steps>,
+  tree: <FileTree {...fx.tree} />,
+  stats: <Stats label={fx.stats.label}>{fx.stats.items.map((s) => <Stat key={s.label} {...s} />)}</Stats>,
+  doc: (
+    <Doc id="doc-sample">
+      <h3>{fx.prose.heading}</h3>
+      <p>{fx.prose.lead}</p>
+      <ul>{fx.prose.items.map((i) => <li key={i}>{i}</li>)}</ul>
+    </Doc>
+  ),
+};
+
+const order: [string, string[]][] = [
+  ["Callout", ["callout-note", "callout-tip", "callout-warn", "callout-stop"]],
+  ["Figure", ["figure"]],
+  ["Table", ["table"]],
+  ["Code", ["code"]],
+  ["Diff", ["diff"]],
+  ["Tabs", ["tabs"]],
+  ["Steps", ["steps"]],
+  ["File tree", ["tree"]],
+  ["Stats", ["stats"]],
+  ["Prose", ["doc"]],
+];
+
+export function Showcase() {
+  return (
+    <div className="doc doc-showcase">
+      {order.map(([name, keys]) => (
+        <div key={name} className="demo" data-sample={name}>
+          <p className="eyebrow">{name}</p>
+          {keys.map((k) => <div key={k}>{samples[k]}</div>)}
+        </div>
+      ))}
+    </div>
+  );
+}

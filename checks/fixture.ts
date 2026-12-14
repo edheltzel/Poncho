@@ -1,0 +1,84 @@
+import type { CalloutProps, CodeProps, DiffProps, FileTreeProps, StatProps, StepProps, TableProps, TabProps } from "../patterns/document";
+
+export const callouts: (CalloutProps & { body: string })[] = [
+  { tone: "note", title: "Block ids", body: "Every block carries a stable data-block-id, so review comments can point at it." },
+  { tone: "tip", title: "Pass an id", body: "Give blocks an explicit id when an anchor must survive edits to the text." },
+  { tone: "warn", title: "Ship after QA", body: "Retries don't start until the billing QA pass is signed." },
+  { tone: "stop", title: "Never retry a refund", body: "A refunded charge is final. Retrying it charges the customer twice." },
+];
+
+export const figure = { caption: "Retry flow from the queue to the customer.", nodes: ["Queue", "Charge", "Notify"] };
+
+export const table: TableProps = {
+  caption: "Retry risks",
+  columns: ["Risk", "Impact", "Mitigation", "Cases"],
+  rows: [
+    ["Double charge", "High", "Idempotency key per attempt", 3],
+    ["Card expired", "Medium", "Ask for a new card", 41],
+    ["Bank holiday", "Low", "Seven day window & reminder", 0],
+  ],
+  rowHeaders: true,
+  align: ["left", "left", "left", "right"],
+};
+
+export const code: CodeProps = {
+  file: "src/retry.ts",
+  lang: "ts",
+  highlight: [3, 4],
+  code: "export async function retry(charge: Charge) {\n  for (let attempt = 1; attempt <= 4; attempt++) {\n    const key = `${charge.id}:${attempt}`;\n    if (await pay(charge, key)) return true;\n  }\n  return false;\n}\n",
+};
+
+export const diff: DiffProps = {
+  file: "src/retry.ts",
+  patch: "--- a/src/retry.ts\n+++ b/src/retry.ts\n@@ -1,5 +1,5 @@\n export async function retry(charge: Charge) {\n-  for (let attempt = 1; attempt <= 3; attempt++) {\n+  for (let attempt = 1; attempt <= 4; attempt++) {\n     const key = `${charge.id}:${attempt}`;\n     if (await pay(charge, key)) return true;\n   }\n",
+};
+
+export const tabs: { label: string; id: string; items: (TabProps & { body: string; code?: CodeProps })[] } = {
+  label: "Install",
+  id: "install",
+  items: [
+    { id: "install-next", label: "Next.js", body: "Import the React components and render them on the server.", code: { id: "install-next-code", lang: "tsx", code: 'import { Callout } from "@/design/patterns/react/document";\n' } },
+    { id: "install-astro", label: "Astro", body: "Import each component from design/patterns/astro." },
+    { id: "install-html", label: "HTML", body: "Copy the markup and load document.css after patterns.css." },
+  ],
+};
+
+export const steps: { label: string; items: (StepProps & { body: string })[] } = {
+  label: "Retry rollout",
+  items: [
+    { title: "Queue", status: "done", body: "Failed charges go to retry_queue." },
+    { title: "Notify", status: "current", body: "Email the customer after the second failure." },
+    { title: "Escalate", status: "todo", body: "Hand the account to support after the last attempt." },
+  ],
+};
+
+export const tree: FileTreeProps = {
+  label: "Adopted copy of Poncho",
+  entries: [
+    { name: "design", children: [
+      { name: "patterns", children: [
+        { name: "tokens.css", note: "the only file a project re-skins" },
+        { name: "patterns.css" },
+        { name: "document.css", note: "document components" },
+        { name: "react", children: [{ name: "document.tsx" }] },
+        { name: "astro", children: [{ name: "Callout.astro" }, { name: "Table.astro" }] },
+      ] },
+    ] },
+    { name: "DESIGN.md", note: "section 9 is the skin" },
+  ],
+};
+
+export const stats: { label: string; items: StatProps[] } = {
+  label: "Retry results",
+  items: [
+    { label: "Recovered", value: "68%", delta: "+12 pts on last month" },
+    { label: "Charges", value: 1284 },
+    { label: "Median retry", value: "2.1 d", delta: "down from 3.4 d" },
+  ],
+};
+
+export const prose = {
+  heading: "Billing retry",
+  lead: "We retry failed charges four times over seven days. Each attempt reuses the charge id with the attempt number as an idempotency key.",
+  items: ["Retries run from the queue worker.", "Customers get one email, after the second failure."],
+};

@@ -1,0 +1,28 @@
+---
+import Callout from '../../../../patterns/astro/Callout.astro';
+import Code from '../../../../patterns/astro/Code.astro';
+import Diff from '../../../../patterns/astro/Diff.astro';
+import Doc from '../../../../patterns/astro/Doc.astro';
+import Figure from '../../../../patterns/astro/Figure.astro';
+import FileTree from '../../../../patterns/astro/FileTree.astro';
+import Stat from '../../../../patterns/astro/Stat.astro';
+import Stats from '../../../../patterns/astro/Stats.astro';
+import Step from '../../../../patterns/astro/Step.astro';
+import Steps from '../../../../patterns/astro/Steps.astro';
+import Tab from '../../../../patterns/astro/Tab.astro';
+import Table from '../../../../patterns/astro/Table.astro';
+import Tabs from '../../../../patterns/astro/Tabs.astro';
+import * as fx from '../../../fixture';
+---
+<html lang="en"><body>
+{fx.callouts.map((c) => <x-fx data-name={`callout-${c.tone}`}><Callout tone={c.tone} title={c.title}><p>{c.body}</p></Callout></x-fx>)}
+<x-fx data-name="figure"><Figure caption={fx.figure.caption}><svg viewBox="0 0 360 64" role="img" aria-label={fx.figure.nodes.join(' to ')} width="360" height="64">{fx.figure.nodes.map((n, i) => <g><rect x={4 + i * 124} y="12" width="104" height="40" fill="var(--panel)" stroke="var(--ink)" /><text x={56 + i * 124} y="37" text-anchor="middle" fill="var(--ink)" font-size="13">{n}</text></g>)}</svg></Figure></x-fx>
+<x-fx data-name="table"><Table {...fx.table} /></x-fx>
+<x-fx data-name="code"><Code {...fx.code} /></x-fx>
+<x-fx data-name="diff"><Diff {...fx.diff} /></x-fx>
+<x-fx data-name="tabs"><Tabs label={fx.tabs.label} id={fx.tabs.id}>{fx.tabs.items.map((t) => <Tab id={t.id} label={t.label}><p>{t.body}</p>{t.code ? <Code {...t.code} /> : null}</Tab>)}</Tabs></x-fx>
+<x-fx data-name="steps"><Steps label={fx.steps.label}>{fx.steps.items.map((s) => <Step title={s.title} status={s.status}><p>{s.body}</p></Step>)}</Steps></x-fx>
+<x-fx data-name="tree"><FileTree {...fx.tree} /></x-fx>
+<x-fx data-name="stats"><Stats label={fx.stats.label}>{fx.stats.items.map((s) => <Stat {...s} />)}</Stats></x-fx>
+<x-fx data-name="doc"><Doc id="doc-sample"><h3>{fx.prose.heading}</h3><p>{fx.prose.lead}</p><ul>{fx.prose.items.map((i) => <li>{i}</li>)}</ul></Doc></x-fx>
+</body></html>
