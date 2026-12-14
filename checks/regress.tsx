@@ -49,7 +49,7 @@ export function regressionPage(): string {
 </head>
 <body>
 <main class="column"><article class="doc">
-<p><a id="jump" href="#rt-b-target">Jump to the second tab</a> <a id="jump-blank" href="#rt-b-target" target="_blank">Open the second tab in a new window</a> <span data-stop><a id="jump-stop" href="#rt-b-target">Jump through a stopPropagation handler</a></span> <span data-cancel><a id="jump-cancel" href="#rt-b-target">Jump through a preventDefault handler</a></span></p>
+<p><a id="jump-panel" href="#rt-b">Open the second panel</a> <a id="jump" href="#rt-b-target">Jump to the second tab</a> <a id="jump-blank" href="#rt-b-target" target="_blank">Open the second tab in a new window</a> <span data-stop><a id="jump-stop" href="#rt-b-target">Jump through a stopPropagation handler</a></span> <span data-cancel><a id="jump-cancel" href="#rt-b-target">Jump through a preventDefault handler</a></span></p>
 <div style="height:2600px"></div>
 ${body}
 <div style="height:1200px"></div>
@@ -101,6 +101,34 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   await page.waitForTimeout(200);
   const kept = await page.evaluate(() => (document.getElementById("rt-a") as HTMLElement).hidden === false && (document.getElementById("rt-b") as HTMLElement).hidden === true);
   results.push(["R2 a link cancelled with preventDefault leaves the tabs alone", kept]);
+  const c4 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await c4.addInitScript(() => {
+    const original = Element.prototype.scrollIntoView;
+    (window as unknown as { scrolls: number }).scrolls = 0;
+    Element.prototype.scrollIntoView = function (this: Element, arg?: boolean | ScrollIntoViewOptions) {
+      (window as unknown as { scrolls: number }).scrolls++;
+      return original.call(this, arg);
+    };
+  });
+  const p4 = await c4.newPage();
+  await p4.goto(base + path);
+  const focusAndScrolls = async (selector: string) => {
+    await p4.evaluate(() => { (window as unknown as { scrolls: number }).scrolls = 0; });
+    await p4.click(selector);
+    await p4.waitForTimeout(400);
+    return p4.evaluate(() => ({ focus: document.activeElement?.id ?? document.activeElement?.tagName, scrolls: (window as unknown as { scrolls: number }).scrolls }));
+  };
+  const toPanel = await focusAndScrolls("#jump-panel");
+  results.push(["R4-1 a link to a hidden panel focuses that panel and scrolls once", toPanel.focus === "rt-b" && toPanel.scrolls === 1, JSON.stringify(toPanel)]);
+  await p4.getByRole("tab", { name: "Alpha" }).click();
+  await p4.evaluate(() => scrollTo(0, 0));
+  const toTarget = await focusAndScrolls("#jump");
+  results.push(["R4-1 a link to text in a hidden panel focuses the text and scrolls once", toTarget.focus === "rt-b-target" && toTarget.scrolls === 1, JSON.stringify(toTarget)]);
+  await p4.getByRole("tab", { name: "Alpha" }).click();
+  await p4.evaluate(() => scrollTo(0, 0));
+  const again = await focusAndScrolls("#jump");
+  results.push(["R4-1 the same link again focuses the text and scrolls once", again.focus === "rt-b-target" && again.scrolls === 1, JSON.stringify(again)]);
+  await c4.close();
   const captions = await page.locator(".doc-figure figcaption").evaluateAll((els) => els.map((el) => {
     const n = el.querySelector(".doc-figure__n")!;
     const before = getComputedStyle(n, "::before").content;

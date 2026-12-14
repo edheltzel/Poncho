@@ -35,7 +35,7 @@ class PonchoTabs extends HTMLElement {
       this.select(next, true);
     });
     panels[0].before(list);
-    this.onHash = () => this.reveal(fragment(location.hash), true);
+    this.onHash = () => this.reveal(fragment(location.hash), true, true);
     this.onClick = (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target instanceof Element ? e.target.closest("a[href*='#']") : null;
@@ -43,16 +43,17 @@ class PonchoTabs extends HTMLElement {
       const target = (link.getAttribute("target") ?? "").trim().toLowerCase();
       if (target && target !== "_self") return;
       if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return;
+      if (link.hash !== location.hash) return;
       const id = fragment(link.hash);
       setTimeout(() => {
-        if (!e.defaultPrevented) this.reveal(id, true);
+        if (!e.defaultPrevented) this.reveal(id, true, true);
       });
     };
     addEventListener("hashchange", this.onHash);
     document.addEventListener("click", this.onClick, true);
     this.select(0, false);
     this.dataset.ready = "";
-    this.reveal(fragment(location.hash), true);
+    this.reveal(fragment(location.hash), true, false);
   }
 
   disconnectedCallback() {
@@ -60,12 +61,16 @@ class PonchoTabs extends HTMLElement {
     document.removeEventListener("click", this.onClick, true);
   }
 
-  reveal(id, scroll) {
+  reveal(id, scroll, focus) {
     if (!id) return;
     const target = document.getElementById(id);
     const i = target ? this.panels.findIndex((p) => p.contains(target)) : -1;
     if (i < 0) return;
     this.select(i, false);
+    if (focus) {
+      if (!target.hasAttribute("tabindex") && !target.matches(FOCUSABLE)) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
     if (scroll) target.scrollIntoView({ block: "start" });
   }
 
@@ -79,6 +84,8 @@ class PonchoTabs extends HTMLElement {
     if (focus) this.tabs[i].focus();
   }
 }
+
+const FOCUSABLE = "a[href], area[href], button, input, select, textarea, summary, iframe, [contenteditable]";
 
 function fragment(hash) {
   const raw = hash.slice(1);
