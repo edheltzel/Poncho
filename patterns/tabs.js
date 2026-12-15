@@ -1,6 +1,9 @@
 class PonchoTabs extends HTMLElement {
   connectedCallback() {
-    if ("ready" in this.dataset) return;
+    if ("ready" in this.dataset) {
+      this.listen();
+      return;
+    }
     const panels = [...this.children].filter((el) => el.classList.contains("doc-tab"));
     if (panels.length < 2) return;
     const list = document.createElement("div");
@@ -49,11 +52,15 @@ class PonchoTabs extends HTMLElement {
         if (!e.defaultPrevented) this.reveal(id, true, true);
       });
     };
-    addEventListener("hashchange", this.onHash);
-    document.addEventListener("click", this.onClick, true);
+    this.listen();
     this.select(0, false);
     this.dataset.ready = "";
     this.reveal(fragment(location.hash), true, false);
+  }
+
+  listen() {
+    addEventListener("hashchange", this.onHash);
+    document.addEventListener("click", this.onClick, true);
   }
 
   disconnectedCallback() {

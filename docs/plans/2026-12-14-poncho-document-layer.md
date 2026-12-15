@@ -35,11 +35,11 @@ Every block root carries `id`, `data-block-id` (same value) and `data-block` (th
 
 ## Import
 
-Copy `patterns/` to `design/patterns/`. Load `tokens.css`, `patterns.css`, `document.css` (or `tailwind.css`). React: `patterns/react/document.tsx`. Astro: `patterns/astro/<Name>.astro`. Optional `patterns/tabs.js` as a module script.
+Copy `patterns/` to `design/patterns/`. Load `tokens.css`, `patterns.css`, `document.css` (or `tailwind.css`). React: `patterns/react/document.tsx`. Astro: `patterns/astro/<Name>.astro`. Optional `patterns/tabs.js` as a deferred classic script (`<script defer>`), copied into `public/design/patterns/` for Next.js and Astro.
 
 ## Versioning
 
-`patterns/VERSION` = `0.2.0`. Local tag `v0.2.0` after Mito's review. Push, tag push and deploy only on Ed's go.
+`patterns/VERSION` = `0.2.1`. Local tag `v0.2.1` after Mito's review. Push, tag push and deploy only on Ed's go.
 
 ## Proof
 

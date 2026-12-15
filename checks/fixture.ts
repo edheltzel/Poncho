@@ -37,7 +37,7 @@ export const tabs: { label: string; id: string; items: (TabProps & { body: strin
   label: "Install",
   id: "install",
   items: [
-    { id: "install-next", label: "Next.js", body: "Import the React components and render them on the server.", code: { id: "install-next-code", lang: "tsx", code: 'import { Callout } from "@/design/patterns/react/document";\n' } },
+    { id: "install-next", label: "Next.js", body: "Import the React components and render them on the server. Copy patterns/ to src/design/patterns so the @/* alias resolves.", code: { id: "install-next-code", lang: "tsx", code: 'import { Callout } from "@/design/patterns/react/document";\n' } },
     { id: "install-astro", label: "Astro", body: "Import each component from design/patterns/astro." },
     { id: "install-html", label: "HTML", body: "Copy the markup and load document.css after patterns.css." },
   ],
