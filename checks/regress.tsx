@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Browser } from "playwright";
 import * as doc from "../patterns/document";
@@ -45,7 +46,7 @@ export function regressionPage(): string {
 <link rel="stylesheet" href="/patterns/tokens.css">
 <link rel="stylesheet" href="/patterns/patterns.css">
 <link rel="stylesheet" href="/patterns/document.css">
-<script type="module" src="/patterns/tabs.js"></script>
+<script defer src="/patterns/tabs.js"></script>
 </head>
 <body>
 <main class="column"><article class="doc">
@@ -157,5 +158,64 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   const ready = await p3.locator("poncho-tabs[data-ready]").count();
   results.push(["R6 a malformed fragment does not break the tabs", errors.length === 0 && ready === 1, errors.join("; ") || `ready ${ready}`]);
   await c3.close();
+
+  const c7 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p7 = await c7.newPage();
+  await p7.goto(base + path);
+  await p7.evaluate(() => {
+    const tabs = document.querySelector("poncho-tabs")!;
+    document.body.append(tabs);
+  });
+  await p7.evaluate(() => { location.hash = "#rt-b-target"; });
+  const moved = await p7.waitForFunction(() => {
+    const panel = document.getElementById("rt-b-target")!.closest(".doc-tab") as HTMLElement;
+    return !panel.hidden;
+  }, null, { timeout: 2000 }).then(() => true, () => false);
+  const buttons = await p7.locator("poncho-tabs").first().locator("[role=tab]").count();
+  results.push(["R7 a moved poncho-tabs still opens the panel for a fragment, without duplicate buttons", moved && buttons === 2, `panel shown ${moved}, tabs ${buttons}`]);
+  await c7.close();
+
+  const c8 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p8 = await c8.newPage();
+  await p8.goto(pathToFileURL(join(import.meta.dir, "..", "index.html")).href);
+  await p8.waitForTimeout(300);
+  const file = await p8.evaluate(() => {
+    const hosts = [...document.querySelectorAll("poncho-tabs")];
+    return { hosts: hosts.length, ready: hosts.filter((h) => "ready" in (h as HTMLElement).dataset).length, tablists: document.querySelectorAll("poncho-tabs [role=tablist]").length };
+  });
+  results.push(["R8 index.html opened from file:// upgrades every poncho-tabs", file.hosts > 0 && file.ready === file.hosts && file.tablists === file.hosts, JSON.stringify(file)]);
+  await c8.close();
+
+  const c9 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p9 = await c9.newPage();
+  await p9.route("**/checks/out/regress.html", async (route) => {
+    const res = await route.fetch();
+    const html = (await res.text()).replace('<script defer src="/patterns/tabs.js">', '<script>const FOCUSABLE = 1; function fragment() {}</script><script defer src="/patterns/tabs.js">');
+    await route.fulfill({ response: res, body: html });
+  });
+  const errors9: string[] = [];
+  p9.on("pageerror", (e) => errors9.push(e.message));
+  await p9.goto(base + path);
+  await p9.waitForTimeout(300);
+  const upgraded = await p9.locator("poncho-tabs[data-ready]").count();
+  results.push(["R9 page globals named FOCUSABLE and fragment do not stop the tabs", upgraded === 1 && errors9.length === 0, errors9.join("; ") || `ready ${upgraded}`]);
+  await c9.close();
+
+  const c10 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p10 = await c10.newPage();
+  const errors10: string[] = [];
+  p10.on("pageerror", (e) => errors10.push(e.message));
+  await p10.goto(base + path);
+  await p10.evaluate(() => new Promise<void>((done) => {
+    const s = document.createElement("script");
+    s.src = "/patterns/tabs.js";
+    s.onload = () => done();
+    s.onerror = () => done();
+    document.head.append(s);
+  }));
+  await p10.waitForTimeout(200);
+  const reloaded = await p10.locator("poncho-tabs[data-ready]").count();
+  results.push(["R10 loading tabs.js twice throws nothing and keeps the tabs", reloaded === 1 && errors10.length === 0, errors10.join("; ") || `ready ${reloaded}`]);
+  await c10.close();
   return report("regress", results);
 }
