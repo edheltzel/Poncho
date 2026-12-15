@@ -27,6 +27,12 @@ Read the target project's own agent rules first. Start with the setup prompt, th
 - [Shared CSS](https://poncho.edheltzel.codes/patterns/patterns.css): Framework-independent layout and components; never edit per project.
 - [Tailwind v4 entry](https://poncho.edheltzel.codes/patterns/tailwind.css): Optional adapter; copied path is design/patterns/tailwind.css.
 - [React components](https://poncho.edheltzel.codes/patterns/react/patterns.tsx): SiteHeader, Hero, Section, Cells, Closing, SiteFooter and themeScript.
+- [Document CSS](https://poncho.edheltzel.codes/patterns/document.css): Callout, figure, table, code, diff, tabs, steps, file tree and stats for docs pages; load after patterns.css.
+- [Document types](https://poncho.edheltzel.codes/patterns/document.ts): Shared prop types and blockId for stable data-block-id anchors.
+- [React document components](https://poncho.edheltzel.codes/patterns/react/document.tsx): Server-rendered Doc, Callout, Figure, Table, Code, Diff, Tabs, Steps, FileTree and Stats.
+- [Astro Callout example](https://poncho.edheltzel.codes/patterns/astro/Callout.astro): One file per document component, same markup as React.
+- [Tabs script](https://poncho.edheltzel.codes/patterns/tabs.js): Optional; upgrades poncho-tabs to a keyboard tablist.
+- [Version](https://poncho.edheltzel.codes/patterns/VERSION): The Poncho version of this reference.
 - [Astro Hero example](https://poncho.edheltzel.codes/patterns/astro/Hero.astro): Matching components and ThemeScript; fetch individual .astro source files from the raw base.
 - [Isometric drawing kit](https://poncho.edheltzel.codes/patterns/react/iso.tsx): Reusable primitives, never shared hero art.
 - [Graphics generator](https://poncho.edheltzel.codes/graphics/make.mjs): Node 22+, no package install; copy graphics/fonts/ alongside make.mjs. PNG export needs rsvg-convert and text banners need figlet.

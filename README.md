@@ -26,7 +26,7 @@ cp -R poncho-reference/patterns example-site/design/patterns
 cp poncho-reference/DESIGN.md example-site/DESIGN.md
 ```
 
-In `example-site/index.html`, load `design/patterns/tokens.css` before `design/patterns/patterns.css`. Use the classes shown in the [live patterns](https://poncho.edheltzel.codes/#patterns); no framework is required. For Tailwind v4, the copied entry is `design/patterns/tailwind.css`. In the copied `DESIGN.md`, keep sections 1 to 8 unchanged and fill in section 9.
+In `example-site/index.html`, load `design/patterns/tokens.css` before `design/patterns/patterns.css`, then `design/patterns/document.css` for docs pages. Use the classes shown in the [live patterns](https://poncho.edheltzel.codes/#patterns); no framework is required. For Tailwind v4, the copied entry is `design/patterns/tailwind.css`. In the copied `DESIGN.md`, keep sections 1 to 8 unchanged and fill in section 9.
 
 **By hand:**
 

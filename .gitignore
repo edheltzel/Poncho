@@ -1,4 +1,7 @@
 graphics/out/
+checks/node_modules/
+checks/out/
+checks/site/.astro/
 .DS_Store
 .wrangler/
 .empryo/
