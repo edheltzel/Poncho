@@ -36,7 +36,10 @@ Shared building blocks for every project website. Plain CSS first, so the same c
 
 ## Document pages
 
-Docs pages and Muse use the document components. Load `document.css` after `patterns.css` (the Tailwind entry already does). Render on the server: React with `renderToStaticMarkup` or as server components, Astro as usual. For tabs, load `tabs.js` as a deferred classic script, not a module: `<script defer src="/design/patterns/tabs.js"></script>`. A module script is blocked when the page is opened from `file://`. Neither Next.js nor Astro publishes `src/design`, so copy `tabs.js` into `public/design/patterns/` (or bundle it) so that URL exists.
+Docs pages and Muse use the document components. Load `document.css` after `patterns.css` (the Tailwind entry already does). Render on the server: React with `renderToStaticMarkup` or as server components, Astro as usual. For tabs, load `tabs.js` as a deferred classic script, not a module. A module script is blocked when the page is opened from `file://`. The script is wrapped in a function, so it adds no globals and is safe to load twice.
+
+- Next.js and Astro: neither publishes `src/design`, so copy `tabs.js` into `public/design/patterns/` (or bundle it) and use the hosted URL: `<script defer src="/design/patterns/tabs.js"></script>`.
+- Plain HTML opened from `file://`: use a path relative to the page, such as `<script defer src="design/patterns/tabs.js"></script>`. A root path like `/design/patterns/tabs.js` resolves to the filesystem root and loads nothing.
 
 With MDX, render the compiled content as `<Content components={{ Callout, Figure, Table, Code, Diff, Tabs, Tab, Steps, Step, FileTree, Stats, Stat }} />`, importing them from `react/document.tsx`.
 

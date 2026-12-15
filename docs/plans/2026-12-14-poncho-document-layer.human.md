@@ -26,4 +26,4 @@ flowchart LR
 
 - Every block has a stable `data-block-id` for review comments.
 - Proof: screenshots in light and dark, axe with zero problems, React and Astro give the same HTML.
-- Version `0.2.1`. Nothing is pushed until Ed says so.
+- Version `0.2.2`. Nothing is pushed until Ed says so.
