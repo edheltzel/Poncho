@@ -15,7 +15,7 @@ const m = chartModel(Astro.props);
               {kind === 'bar'
                 ? <path class="doc-chart__bar" data-series={k.series} data-fill={k.style.bar} fill={k.paint} d={k.bar} />
                 : <Fragment><path class="doc-chart__line" data-series={k.series} data-style={k.style.line} d={k.line} /><path class="doc-chart__marker" data-series={k.series} data-shape={k.style.shape} d={k.marker} /></Fragment>}
-            </svg>{`${k.label} (${k.words})`}</li>
+            </svg><span class="doc-chart__keytext">{`${k.label} (${k.words})`}</span></li>
         ))}
       </ul>
     ) : null}

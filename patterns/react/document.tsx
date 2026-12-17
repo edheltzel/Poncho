@@ -192,7 +192,7 @@ export function Chart(props: ChartProps) {
                     ? <path className="doc-chart__bar" data-series={k.series} data-fill={k.style.bar} fill={k.paint} d={k.bar} />
                     : <><path className="doc-chart__line" data-series={k.series} data-style={k.style.line} d={k.line} /><path className="doc-chart__marker" data-series={k.series} data-shape={k.style.shape} d={k.marker} /></>}
                 </svg>
-                {`${k.label} (${k.words})`}
+                <span className="doc-chart__keytext">{`${k.label} (${k.words})`}</span>
               </li>
             ))}
           </ul>
