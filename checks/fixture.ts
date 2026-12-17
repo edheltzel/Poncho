@@ -113,7 +113,7 @@ export const regressStatus = {
     { label: "Uptime", value: "99.9%", tone: "ok" as const },
     { label: "Latency", value: "420 ms", tone: "warn" as const },
     { label: "Deploys", value: 3, tone: "info" as const },
-    { label: "Errors", value: 12, tone: "stop" as const },
+    { label: "Errors", value: 12, tone: "stop" as const, status: "Paging on-call" },
   ],
 };
 

@@ -19,7 +19,7 @@ export type StepsProps = { label: string; id?: string };
 export type StepProps = { title: string; status?: StepStatus; id?: string };
 export type FileTreeProps = { entries: TreeEntry[]; label: string; id?: string };
 export type StatsProps = { label: string; id?: string };
-export type StatProps = { label: string; value: string | number; delta?: string; tone?: ChipTone; trend?: Trend };
+export type StatProps = { label: string; value: string | number; delta?: string; tone?: ChipTone; status?: string; trend?: Trend };
 
 export type DiffLine = { kind: "add" | "del" | "hunk" | "meta" | "same"; text: string };
 
@@ -35,6 +35,8 @@ export const chipGlyph: Record<ChipTone, string> = {
   stop: "M1.5 1.5h11v11h-11zM4.5 4.5l5 5M9.5 4.5l-5 5",
   neutral: "M7 1.4a5.6 5.6 0 1 0 0 11.2a5.6 5.6 0 1 0 0-11.2z",
 };
+
+export const toneStatus: Record<ChipTone, string> = { ok: "OK", warn: "Warning", info: "Info", stop: "Problem", neutral: "No status" };
 
 export function chipLabel({ label }: StatusChipProps): string {
   const text = label.trim();

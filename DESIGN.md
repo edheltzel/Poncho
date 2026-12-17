@@ -140,7 +140,7 @@ Document components live in `patterns/document.css`, with React (`react/document
 | Tabs | `poncho-tabs.doc-tabs`, `.doc-tab` | Without JS every panel shows with its label. `patterns/tabs.js` turns them into a tablist. |
 | Steps | `.doc-steps`, `.doc-step[data-status]` | Numbered boxes joined by a line. Done is filled, current has the accent shadow, status is printed. |
 | File tree | `.doc-tree` | Nested lists with guide lines. Folders end in a slash. |
-| Stats | `.doc-stats`, `.doc-stat[data-tone]` | Mono values in ink-lined cells. An optional tone adds a top bar; a trend prints its word (Up, Down, Flat) after a hidden arrow. |
+| Stats | `.doc-stats`, `.doc-stat[data-tone]` | Mono values in ink-lined cells. An optional tone adds a top bar in the tone colour and a status chip with a word (`status`, or OK, Warning, Info, Problem, No status), so the tone never rests on colour alone; a trend prints its word (Up, Down, Flat) after a hidden arrow. |
 
 ## 7. Motion and sound
 

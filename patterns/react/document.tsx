@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  blockSeed, chipGlyph, chipLabel, codeLines, diffLines, isChipCell, resolveId, statusLabel, toneLabel, treeSeed, trendArrow, trendLabel,
+  blockSeed, chipGlyph, chipLabel, codeLines, diffLines, isChipCell, resolveId, statusLabel, toneLabel, toneStatus, treeSeed, trendArrow, trendLabel,
   type CalloutProps, type Cell, type CodeProps, type DiffProps, type DocProps, type FigureProps, type FileTreeProps,
   type StatProps, type StatsProps, type StatusChipProps, type StepProps, type StepsProps, type TableProps, type TabProps, type TabsProps, type TreeEntry,
 } from "../document";
@@ -164,11 +164,12 @@ export function Stats({ label, id, children }: StatsProps & Kids) {
   );
 }
 
-export function Stat({ label, value, delta, tone, trend }: StatProps) {
+export function Stat({ label, value, delta, tone, status, trend }: StatProps) {
   return (
     <div className="doc-stat" data-tone={tone}>
       <dt>{label}</dt>
       <dd className="doc-stat__value">{value}</dd>
+      {tone ? <dd className="doc-stat__status"><StatusChip tone={tone} label={status ?? toneStatus[tone]} /></dd> : null}
       {trend ? (
         <dd className="doc-stat__delta"><span className="doc-stat__trend" aria-hidden="true">{trendArrow[trend]}</span> {trendLabel[trend]}{delta ? `, ${delta}` : ""}</dd>
       ) : delta ? <dd className="doc-stat__delta">{delta}</dd> : null}
