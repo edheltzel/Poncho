@@ -135,7 +135,7 @@ Document components live in `patterns/document.css`, with React (`react/document
 | Callout | `.doc-callout[data-tone]` | Tones `note`, `tip`, `warn`, `stop`. The tone word is printed, so colour is never the only signal. |
 | Figure | `.doc-figure` | Caption below, "Figure N" from a counter or a set number. |
 | Table | `.doc-table` around `.table` | Scrolls sideways inside a focusable, labelled region. Numbers align right. A cell can hold a status chip. |
-| Status chip | `.doc-chip[data-tone]` | Tones `ok`, `warn`, `info`, `stop`, `neutral`. The label is required and printed in ink, and may not be only whitespace or invisible characters; long labels wrap inside their container; each tone has its own glyph shape, hidden from screen readers. Tone marks reach 3:1 and the label 4.5:1 in both themes. |
+| Status chip | `.doc-chip[data-tone]` | Tones `ok`, `warn`, `info`, `stop`, `neutral`. The label is required and printed in ink, and may not be only whitespace, control or invisible characters; long labels wrap inside their container; each tone has its own glyph shape, hidden from screen readers. Tone marks reach 3:1 and the label 4.5:1 in both themes. |
 | Code and diff | `.doc-code`, `.doc-diff` | File name and language on top. Highlighted lines use `mark`; diff lines use `ins` and `del`. No syntax colours. |
 | Tabs | `poncho-tabs.doc-tabs`, `.doc-tab` | Without JS every panel shows with its label. `patterns/tabs.js` turns them into a tablist. |
 | Steps | `.doc-steps`, `.doc-step[data-status]` | Numbered boxes joined by a line. Done is filled, current has the accent shadow, status is printed. |

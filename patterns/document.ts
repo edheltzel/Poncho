@@ -39,9 +39,13 @@ export const chipGlyph: Record<ChipTone, string> = {
 
 export const toneStatus: Record<ChipTone, string> = { ok: "OK", warn: "Warning", info: "Info", stop: "Problem", neutral: "No status" };
 
+export function hasVisibleText(value: string | undefined): boolean {
+  return !!value && value.replace(/[\s\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{Z}]/gu, "").length > 0;
+}
+
 export function chipLabel({ label }: StatusChipProps): string {
   const text = label.trim();
-  if (!text.replace(/[\s\p{Default_Ignorable_Code_Point}]/gu, "")) throw new Error("StatusChip needs a label. Colour is never the only signal, so the status must be printed.");
+  if (!hasVisibleText(text)) throw new Error("StatusChip needs a label. Colour is never the only signal, so the status must be printed.");
   return text;
 }
 
