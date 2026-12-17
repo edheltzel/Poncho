@@ -193,7 +193,7 @@ export function graphemes(text: string): string[] {
 
 const graphemeWidth = (g: string): number => {
   const base = g.normalize("NFC");
-  if (/\p{Extended_Pictographic}/u.test(base)) return 1.1;
+  if (/\p{Extended_Pictographic}/u.test(base)) return 1.35;
   return charWidth([...base][0] ?? " ");
 };
 
