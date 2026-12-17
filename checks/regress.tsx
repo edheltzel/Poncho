@@ -448,6 +448,16 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   const tiers = await textBoxes(["r-chart-tiers"]);
   const tierNames = tiers[0].values.map((v) => v.replace(/ [-\d.,]+$/, "").replace(/\s+/g, " "));
   results.push(["R22 end labels stay distinct as the reader sees them, after spaces collapse", tiers.every((c) => c.overlaps.length === 0 && c.outside.length === 0) && tierNames.length === 2 && new Set(tierNames).size === 2, JSON.stringify(tiers[0].values)]);
+  const axisEnds = await (async () => {
+    const ca = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const pa = await ca.newPage();
+    await pa.goto(base + path);
+    const ticks = await pa.evaluate(() => [...document.querySelectorAll("#r-chart-trillions-mixed svg[role=img] .doc-chart__tick")].map((t) => t.textContent));
+    await ca.close();
+    return ticks;
+  })();
+  const tickBoxes = await textBoxes(["r-chart-trillions-mixed"]);
+  results.push(["R23 a thinned bar axis still labels its minimum, zero and maximum", ["-400,000,000,000,000", "0", "400,000,000,000,000"].every((t) => axisEnds.includes(t)) && tickBoxes.every((c) => c.overlaps.length === 0 && c.outside.length === 0), JSON.stringify(axisEnds)]);
   results.push(["R15 chart labels and ticks stay inside the chart and do not overprint, however wide they are", margins.every((c) => c.outside.length === 0 && c.overlaps.length === 0), JSON.stringify(margins.filter((c) => c.outside.length || c.overlaps.length).map((c) => ({ id: c.id, outside: c.outside, overlaps: c.overlaps }))).slice(0, 300)]);
 
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
