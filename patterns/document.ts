@@ -167,7 +167,7 @@ function group(digits: string): string {
 
 export function formatChartValue(v: number, { prefix = "", suffix = "", decimals }: Pick<ChartProps, "prefix" | "suffix" | "decimals">): string {
   const abs = Math.abs(v);
-  const body = decimals === undefined ? String(Number(abs.toPrecision(12))) : abs.toFixed(decimals);
+  const body = decimals === undefined ? String(abs) : abs.toFixed(decimals);
   const sign = v < 0 && Number(body) !== 0 ? "-" : "";
   return `${sign}${prefix}${body.includes("e") ? body : group(body)}${suffix}`;
 }
@@ -241,7 +241,7 @@ export function chartModel(props: ChartProps): ChartModel {
   const fmt = (v: number) => formatChartValue(v, props);
   const values = data.flatMap((row) => series.map((s) => row[s.key] as number));
   const sc = scaleFor(values);
-  const tickText = (t: number) => formatChartValue(t, { ...props, decimals: undefined });
+  const tickText = (t: number) => formatChartValue(Number(t.toPrecision(12)), { ...props, decimals: undefined });
   const width = 640;
   const m: ChartModel = {
     bid, titleId: `${bid}-title`, descId: `${bid}-desc`, width, height: 0, wide: false,
