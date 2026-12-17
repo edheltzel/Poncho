@@ -160,6 +160,9 @@ function chartRegressions(): boolean {
   const tlOk = /<ol class="doc-timeline" id="t-rev" data-block-id="t-rev" data-block="timeline" aria-label="Revival">/.test(tl) && /<time class="doc-event__date" datetime="2026-12-15">2026-12-15<\/time>/i.test(tl) && /<span class="doc-event__date">Next week<\/span>/.test(tl) && /doc-event__status">Done</.test(tl) && /doc-event__status">Now</.test(tl);
   results.push(["C8 a Timeline is an ordered list of dated events with the status printed", tlOk, tl.slice(0, 200)]);
 
+  const blankText = ["\u200B", "\u0085 "].flatMap((blank) => [chart({ ...spend, id: "b-title", title: blank }), chart({ ...spend, id: "b-sum", summary: blank })]);
+  results.push(["C9 a title or summary made only of invisible characters is refused", blankText.every((h) => /^ERROR .*(title|summary)/i.test(h)), blankText.map((h) => h.slice(0, 50)).join(" | ")]);
+
   return report("regress", results);
 }
 
