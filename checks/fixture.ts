@@ -192,6 +192,7 @@ export const regressCharts: Record<string, ChartProps> = {
   "r-chart-samename": { kind: "line", id: "r-chart-samename", title: "Same prefix", summary: "Four regions with nearly equal Q1 values.", x: "q", series: [{ key: "e", label: "Quarterly subscription revenue East" }, { key: "w", label: "Quarterly subscription revenue West" }, { key: "s", label: "Quarterly subscription revenue South" }, { key: "n", label: "Quarterly subscription revenue North" }], data: [{ q: "Q1", e: 5, w: 4.99, s: 4.98, n: 4.97 }] },
   "r-chart-mmm": { kind: "bar", id: "r-chart-mmm", title: "Wide letters", summary: "One bar with fifty m letters as its label.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm", a: 5 }] },
   "r-chart-cjk": { kind: "bar", id: "r-chart-cjk", title: "Wide glyphs", summary: "One bar with thirty wide glyphs as its label.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東", a: 5 }] },
+  "r-chart-trillions": { kind: "bar", id: "r-chart-trillions", title: "Trillions", summary: "One bar at 800 trillion.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "A", a: 8e14 }] },
   "r-chart-one": { kind: "line", id: "r-chart-one", title: "One reading", summary: "A single value of 7.", x: "d", series: [{ key: "v", label: "Reading" }], data: [{ d: "Mon", v: 7 }] },
   "r-chart-four": {
     kind: "line", id: "r-chart-four", title: "Four series", summary: "Four series cross around zero.", x: "d", suffix: "%",
