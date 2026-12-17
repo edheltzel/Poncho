@@ -156,7 +156,7 @@ function chartRegressions(): boolean {
   const named = [/at least one row/i, /usd.*number|number.*usd/i, /summary/i, /at most 4 series/i];
   results.push(["C7 bad chart input is refused with a message that names the problem", bad.every((h, i) => h.startsWith("ERROR") && named[i].test(h)), bad.map((h) => h.slice(0, 70)).join(" | ")]);
 
-  const tl = Timeline && Event ? render(() => Timeline({ label: "Revival", id: "t-rev", children: [Event({ key: 1, date: "2026-12-15", title: "Poncho PR #1 merged", status: "done" }), Event({ key: 2, date: "Next week", title: "Charts", status: "current" })] })) : "ERROR Timeline missing";
+  const tl = Timeline && Event ? render(() => Timeline({ label: "Revival", id: "t-rev", children: <>{Event({ date: "2026-12-15", title: "Poncho PR #1 merged", status: "done" }) as never}{Event({ date: "Next week", title: "Charts", status: "current" }) as never}</> })) : "ERROR Timeline missing";
   const tlOk = /<ol class="doc-timeline" id="t-rev" data-block-id="t-rev" data-block="timeline" aria-label="Revival">/.test(tl) && /<time class="doc-event__date" datetime="2026-12-15">2026-12-15<\/time>/i.test(tl) && /<span class="doc-event__date">Next week<\/span>/.test(tl) && /doc-event__status">Done</.test(tl) && /doc-event__status">Now</.test(tl);
   results.push(["C8 a Timeline is an ordered list of dated events with the status printed", tlOk, tl.slice(0, 200)]);
 
