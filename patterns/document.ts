@@ -20,6 +20,12 @@ export type StepsProps = { label: string; id?: string };
 export type StepProps = { title: string; status?: StepStatus; id?: string };
 export type FileTreeProps = { entries: TreeEntry[]; label: string; id?: string };
 export type StatsProps = { label: string; id?: string };
+export type ChartKind = "bar" | "line";
+export type ChartSeries = { key: string; label: string };
+export type ChartRow = Record<string, string | number>;
+export type ChartProps = { kind: ChartKind; title: string; summary: string; x: string; xLabel?: string; series: ChartSeries[]; data: ChartRow[]; prefix?: string; suffix?: string; decimals?: number; number?: number; id?: string };
+export type TimelineProps = { label: string; id?: string };
+export type EventProps = { date: string; title: string; status?: StepStatus; id?: string };
 export type StatProps = { label: string; value: Cell; delta?: string; tone?: ChipTone; status?: string; trend?: Trend };
 
 export type DiffLine = { kind: "add" | "del" | "hunk" | "meta" | "same"; text: string };
@@ -114,4 +120,167 @@ export function assertUniqueBlockIds(html: string): void {
 
 export function treeSeed(entries: TreeEntry[]): string {
   return entries.map((e) => (e.children ? `${e.name}/(${treeSeed(e.children)})` : e.name)).join(",");
+}
+
+export function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}(-\d{2})?$/.test(value);
+}
+
+type Pt = { x: string; y: string; anchor: "start" | "middle" | "end"; text: string };
+type Seg = { x1: string; y1: string; x2: string; y2: string };
+export type ChartStyle = { line: string; lineWords: string; shape: string; shapeWords: string; bar: string; barWords: string };
+export type ChartModel = {
+  bid: string; titleId: string; descId: string; width: number; height: number;
+  grid: Seg[]; zero: Seg; ticks: Pt[]; labels: Pt[]; values: Pt[];
+  bars: { d: string; series: number; fill: string }[];
+  lines: { d: string; series: number; style: string }[];
+  markers: { d: string; series: number; shape: string; y: string }[];
+  key: { label: string; words: string; series: number; style: ChartStyle; line: string; marker: string; bar: string }[];
+  patterns: { id: string; kind: "hatch" | "dots" }[];
+  table: TableProps;
+};
+
+export const chartStyles: ChartStyle[] = [
+  { line: "solid", lineWords: "solid line", shape: "round", shapeWords: "round markers", bar: "solid", barWords: "solid bars" },
+  { line: "dashed", lineWords: "dashed line", shape: "square", shapeWords: "square markers", bar: "outline", barWords: "outlined bars" },
+  { line: "dotted", lineWords: "dotted line", shape: "triangle", shapeWords: "triangle markers", bar: "hatch", barWords: "hatched bars" },
+  { line: "dashdot", lineWords: "dash-dot line", shape: "diamond", shapeWords: "diamond markers", bar: "dots", barWords: "dotted bars" },
+];
+
+const n1 = (v: number): string => {
+  const s = (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  return s === "-0" ? "0" : s;
+};
+
+function group(digits: string): string {
+  const [int, frac] = digits.split(".");
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (frac ? `.${frac}` : "");
+}
+
+export function formatChartValue(v: number, { prefix = "", suffix = "", decimals }: Pick<ChartProps, "prefix" | "suffix" | "decimals">): string {
+  const abs = Math.abs(v);
+  const body = decimals === undefined ? String(Math.round(abs * 1e6) / 1e6) : abs.toFixed(decimals);
+  const sign = v < 0 && Number(body) !== 0 ? "-" : "";
+  return `${sign}${prefix}${group(body)}${suffix}`;
+}
+
+function shorten(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}\u2026`;
+}
+
+function niceStep(span: number): number {
+  const raw = span / 4;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const f = raw / mag;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag;
+}
+
+function scaleFor(values: number[]) {
+  let lo = Math.min(0, ...values);
+  let hi = Math.max(0, ...values);
+  if (lo === hi) hi = 1;
+  const step = niceStep(hi - lo);
+  lo = Math.floor(lo / step - 1e-9) * step;
+  hi = Math.ceil(hi / step - 1e-9) * step;
+  const ticks: number[] = [];
+  for (let t = lo; t <= hi + step / 2; t += step) ticks.push(Math.round(t / step) * step);
+  const digits = step < 1 ? Math.ceil(-Math.log10(step)) : 0;
+  return { lo, hi, ticks, digits };
+}
+
+function markerPath(shape: string, x: number, y: number): string {
+  const r = 4;
+  if (shape === "square") return `M${n1(x - r)} ${n1(y - r)}h${2 * r}v${2 * r}h${-2 * r}Z`;
+  if (shape === "triangle") return `M${n1(x)} ${n1(y - r - 1)}L${n1(x + r + 1)} ${n1(y + r)}H${n1(x - r - 1)}Z`;
+  if (shape === "diamond") return `M${n1(x)} ${n1(y - r - 1)}L${n1(x + r + 1)} ${n1(y)}L${n1(x)} ${n1(y + r + 1)}L${n1(x - r - 1)} ${n1(y)}Z`;
+  return `M${n1(x - r)} ${n1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+}
+
+export function chartModel(props: ChartProps): ChartModel {
+  const { kind, title, summary, x, xLabel, series, data, id } = props;
+  if (!title?.trim()) throw new Error("Chart needs a title.");
+  if (!summary?.trim()) throw new Error("Chart needs a summary: one or two sentences that say what it shows, for screen readers.");
+  if (!data?.length) throw new Error("Chart needs at least one row of data.");
+  if (!series?.length || series.length > 4) throw new Error(`Chart takes at most 4 series and at least 1; got ${series?.length ?? 0}.`);
+  data.forEach((row, i) => {
+    if (row[x] === undefined || row[x] === "") throw new Error(`Chart row ${i + 1}: "${x}" is missing.`);
+    for (const s of series) {
+      const v = row[s.key];
+      if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`Chart row ${i + 1}: "${s.key}" must be a number, got ${JSON.stringify(v)}.`);
+    }
+  });
+  const bid = resolveId("chart", id, blockSeed(kind, title));
+  const fmt = (v: number) => formatChartValue(v, props);
+  const values = data.flatMap((row) => series.map((s) => row[s.key] as number));
+  const sc = scaleFor(values);
+  const tickText = (t: number) => formatChartValue(t, { ...props, decimals: sc.digits });
+  const width = 640;
+  const m: ChartModel = {
+    bid, titleId: `${bid}-title`, descId: `${bid}-desc`, width, height: 0,
+    grid: [], zero: { x1: "0", y1: "0", x2: "0", y2: "0" }, ticks: [], labels: [], values: [],
+    bars: [], lines: [], markers: [], key: [], patterns: [],
+    table: {
+      id: `${bid}-data`, caption: `${title}: data`, rowHeaders: true,
+      columns: [xLabel ?? x, ...series.map((s) => s.label)],
+      align: ["left", ...series.map(() => "right" as const)],
+      rows: data.map((row) => [String(row[x]), ...series.map((s) => fmt(row[s.key] as number))]),
+    },
+  };
+  if (kind === "bar") {
+    const left = 168, right = 84, top = 8, barH = 18, gap = 14;
+    const band = series.length * barH + gap;
+    const plotH = data.length * band;
+    m.height = top + plotH + 30;
+    const X = (v: number) => left + ((v - sc.lo) / (sc.hi - sc.lo)) * (width - left - right);
+    const zx = X(0);
+    for (const t of sc.ticks) {
+      m.grid.push({ x1: n1(X(t)), y1: n1(top), x2: n1(X(t)), y2: n1(top + plotH) });
+      m.ticks.push({ x: n1(X(t)), y: n1(m.height - 8), anchor: "middle", text: tickText(t) });
+    }
+    m.zero = { x1: n1(zx), y1: n1(top), x2: n1(zx), y2: n1(top + plotH) };
+    data.forEach((row, i) => {
+      const y0 = top + i * band + gap / 2;
+      m.labels.push({ x: n1(left - 10), y: n1(y0 + (series.length * barH) / 2 + 4), anchor: "end", text: shorten(String(row[x]), 24) });
+      series.forEach((s, j) => {
+        const v = row[s.key] as number;
+        const a = X(Math.min(0, v)), b = X(Math.max(0, v)), y = y0 + j * barH;
+        m.bars.push({ d: `M${n1(a)} ${n1(y + 2)}H${n1(b)}V${n1(y + barH - 2)}H${n1(a)}Z`, series: j, fill: chartStyles[j].bar });
+        m.values.push({ x: n1(v < 0 ? zx + 6 : b + 6), y: n1(y + barH / 2 + 4), anchor: "start", text: fmt(v) });
+      });
+    });
+    series.forEach((_, j) => { const f = chartStyles[j].bar; if (f === "hatch" || f === "dots") m.patterns.push({ id: `${bid}-${f}`, kind: f }); });
+  } else {
+    const left = 56, right = 24, top = 24, bottom = 40;
+    m.height = 280;
+    const plotH = m.height - top - bottom;
+    const inner = 16;
+    const Y = (v: number) => top + ((sc.hi - v) / (sc.hi - sc.lo)) * plotH;
+    const X = (i: number) => (data.length === 1 ? (left + width - right) / 2 : left + inner + (i * (width - left - right - 2 * inner)) / (data.length - 1));
+    for (const t of sc.ticks) {
+      m.grid.push({ x1: n1(left), y1: n1(Y(t)), x2: n1(width - right), y2: n1(Y(t)) });
+      m.ticks.push({ x: n1(left - 8), y: n1(Y(t) + 4), anchor: "end", text: tickText(t) });
+    }
+    m.zero = { x1: n1(left), y1: n1(Y(0)), x2: n1(width - right), y2: n1(Y(0)) };
+    data.forEach((row, i) => m.labels.push({ x: n1(X(i)), y: n1(m.height - 14), anchor: "middle", text: shorten(String(row[x]), 12) }));
+    series.forEach((s, j) => {
+      const st = chartStyles[j];
+      const pts = data.map((row, i) => [X(i), Y(row[s.key] as number)] as const);
+      if (pts.length > 1) m.lines.push({ d: pts.map(([px, py], i) => `${i ? "L" : "M"}${n1(px)} ${n1(py)}`).join(""), series: j, style: st.line });
+      pts.forEach(([px, py]) => m.markers.push({ d: markerPath(st.shape, px, py), series: j, shape: st.shape, y: n1(py) }));
+      const show = series.length === 1 ? data.map((_, i) => i) : [data.length - 1];
+      for (const i of show) {
+        const [px, py] = pts[i];
+        const below = series.length > 1 && j % 2 === 1;
+        const anchor = series.length > 1 || (data.length > 1 && i === data.length - 1) ? "end" : "middle";
+        m.values.push({ x: n1(anchor === "end" && data.length > 1 ? px - 6 : px), y: n1(below ? py + 20 : py - 10), anchor, text: series.length > 1 ? `${s.label} ${fmt(data[i][s.key] as number)}` : fmt(data[i][s.key] as number) });
+      }
+    });
+  }
+  if (series.length > 1) {
+    m.key = series.map((s, j) => {
+      const st = chartStyles[j];
+      return { label: s.label, words: kind === "bar" ? st.barWords : `${st.lineWords}, ${st.shapeWords}`, series: j, style: st, line: "M0 6H28", marker: markerPath(st.shape, 14, 6), bar: "M4 1H24V11H4Z" };
+    });
+  }
+  return m;
 }

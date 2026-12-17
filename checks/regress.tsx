@@ -33,7 +33,7 @@ export function staticRegressions(): boolean {
   results.push(["R1b blockSeed keeps word breaks and collapses whitespace", seedOk, typeof seed === "function" ? "" : "blockSeed missing"]);
   const kinds = doc.diffLines("--- a/src/count.ts\n+++ b/src/count.ts\n@@ -1,3 +1,3 @@\n let count = 1;\n---count;\n+++count;\n export { count };\n").map((l) => l.kind).join(",");
   results.push(["R3 ---count; and +++count; inside a hunk are del and add", kinds === "meta,meta,hunk,same,del,add,same", kinds]);
-  return report("regress", results) && statusRegressions();
+  return [report("regress", results), statusRegressions(), chartRegressions()].every(Boolean);
 }
 
 type Rgb = [number, number, number];
@@ -80,6 +80,87 @@ export function toneContrast(css: string) {
       return { theme, tone, mark, text: contrast(t.ink, tint) };
     });
   });
+}
+
+type Html = string;
+
+function svgOf(html: Html): Html {
+  return html.match(/<svg[^>]*role="img"[\s\S]*?<\/svg>/)?.[0] ?? "";
+}
+
+function texts(svg: Html, cls: string): string[] {
+  return [...svg.matchAll(new RegExp(`<text[^>]*class="${cls}"[^>]*>([^<]*)<\\/text>`, "g"))].map((m) => m[1]);
+}
+
+function numbersIn(html: Html): number[] {
+  return [...html.matchAll(/\s(?:x|y|x1|x2|y1|y2|width|height)="([^"]*)"/g)].map((m) => Number(m[1]));
+}
+
+function chartRegressions(): boolean {
+  const results: Result[] = [];
+  const r = react as Record<string, unknown>;
+  const Chart = r.Chart as ((p: Record<string, unknown>) => unknown) | undefined;
+  const Timeline = r.Timeline as ((p: Record<string, unknown>) => unknown) | undefined;
+  const Event = r.Event as ((p: Record<string, unknown>) => unknown) | undefined;
+  const render = (el: () => unknown) => { try { return renderToStaticMarkup(el() as never); } catch (e) { return `ERROR ${(e as Error).message}`; } };
+  const chart = (p: Record<string, unknown>) => (Chart ? render(() => Chart(p)) : "ERROR Chart missing");
+  const spend = { kind: "bar", id: "c-spend", title: "Spend by project", summary: "DoSkills spent the most.", x: "project", series: [{ key: "usd", label: "Spend" }], prefix: "$", decimals: 2, data: [{ project: "DoSkills", usd: 161.83 }, { project: "Muse", usd: 13.89 }, { project: "GAP", usd: 3.37 }] };
+
+  const bar = chart(spend);
+  const bsvg = svgOf(bar);
+  const labelled = /aria-labelledby="c-spend-title c-spend-desc"/.test(bsvg) && /<title id="c-spend-title">Spend by project<\/title>/.test(bsvg) && /<desc id="c-spend-desc">DoSkills spent the most.<\/desc>/.test(bsvg);
+  results.push(["C1 a bar chart is one labelled image with a title and a written summary", /data-block="chart"/.test(bar) && labelled, bar.slice(0, 160)]);
+  const values = texts(bsvg, "doc-chart__value");
+  results.push(["C1a every bar prints its value", JSON.stringify(values) === JSON.stringify(["$161.83", "$13.89", "$3.37"]), values.join(", ")]);
+  const fallback = bar.match(/<details class="doc-chart__data"><summary>Show the data as a table<\/summary>([\s\S]*?)<\/details>/)?.[1] ?? "";
+  results.push(["C1b the data is also a real table behind Show the data as a table", /<table/.test(fallback) && ["DoSkills", "$161.83", "Muse", "$13.89", "GAP", "$3.37"].every((t) => fallback.includes(t)) && /<th scope="col"[^>]*>Spend<\/th>/.test(fallback), fallback.slice(0, 120) || "no details"]);
+
+  const zero = chart({ ...spend, id: "c-zero", data: [{ project: "A", usd: 0 }, { project: "B", usd: 0 }] });
+  const zn = numbersIn(svgOf(zero));
+  results.push(["C2 an all-zero chart draws without NaN or Infinity and prints 0", !zero.startsWith("ERROR") && zn.length > 0 && zn.every(Number.isFinite) && texts(svgOf(zero), "doc-chart__value").every((v) => v === "$0.00"), zero.slice(0, 120)]);
+
+  const neg = chart({ ...spend, id: "c-neg", data: [{ project: "Up", usd: 40 }, { project: "Down", usd: -25 }] });
+  const nsvg = svgOf(neg);
+  const zeroX = Number(nsvg.match(/<line class="doc-chart__zero" x1="([^"]+)"/)?.[1]);
+  const bars = [...nsvg.matchAll(/<path class="doc-chart__bar"[^>]*d="M([\d.]+) [\d.]+H([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  const negOk = bars.length === 2 && Math.abs(bars[0][0] - zeroX) < 0.01 && bars[0][1] > zeroX && Math.abs(bars[1][1] - zeroX) < 0.01 && bars[1][0] < zeroX;
+  results.push(["C3 a negative bar grows left from the zero line and prints a minus sign", negOk && texts(nsvg, "doc-chart__value").includes("-$25.00"), `zero ${zeroX}, bars ${JSON.stringify(bars)}`]);
+
+  const lneg = chart({ kind: "line", id: "c-lneg", title: "Balance", summary: "Dips below zero on Tuesday.", x: "day", series: [{ key: "v", label: "Balance" }], data: [{ day: "Mon", v: 5 }, { day: "Tue", v: -3 }, { day: "Wed", v: 2 }] });
+  const lsvg = svgOf(lneg);
+  const lzero = Number(lsvg.match(/<line class="doc-chart__zero"[^>]*y1="([^"]+)"/)?.[1]);
+  const pts = [...lsvg.matchAll(/<path class="doc-chart__marker"[^>]*data-y="([^"]+)"/g)].map((m) => Number(m[1]));
+  results.push(["C3a a negative point sits below the zero line of a line chart", pts.length === 3 && pts[1] > lzero && pts[0] < lzero, `zero ${lzero}, points ${pts.join(",")}`]);
+
+  const one = chart({ kind: "line", id: "c-one", title: "One day", summary: "A single reading.", x: "day", series: [{ key: "v", label: "Reading" }], data: [{ day: "Mon", v: 7 }] });
+  const osvg = svgOf(one);
+  results.push(["C4 a single point draws one marker and its value, with no NaN", !one.startsWith("ERROR") && (osvg.match(/doc-chart__marker/g) ?? []).length === 1 && numbersIn(osvg).every(Number.isFinite) && !/NaN|Infinity/.test(osvg) && texts(osvg, "doc-chart__value").some((v) => v.includes("7")), one.slice(0, 160)]);
+
+  const longName = "A very long project name that would never fit beside the bars";
+  const long = chart({ ...spend, id: "c-long", data: [{ project: longName, usd: 9 }] });
+  const cats = texts(svgOf(long), "doc-chart__label");
+  results.push(["C5 a long label is shortened on the chart and kept whole in the data table", cats.length === 1 && cats[0].endsWith("\u2026") && cats[0].length <= 24 && long.includes(`<th scope="row">${longName}</th>`), cats.join(" | ")]);
+
+  const multi = chart({ kind: "line", id: "c-multi", title: "Board flow", summary: "Done climbs while added falls.", x: "day", series: [{ key: "done", label: "Done" }, { key: "added", label: "Added" }], data: [{ day: "Mon", done: 1, added: 4 }, { day: "Tue", done: 3, added: 2 }] });
+  const lines = [...svgOf(multi).matchAll(/<path class="doc-chart__line" data-series="(\d)" data-style="([a-z]+)"/g)].map((m) => m[2]);
+  const shapes = new Set([...svgOf(multi).matchAll(/<path class="doc-chart__marker" data-series="(\d)" data-shape="([a-z]+)"/g)].map((m) => `${m[1]}:${m[2]}`));
+  const key = multi.match(/<ul class="doc-chart__key">([\s\S]*?)<\/ul>/)?.[1] ?? "";
+  results.push(["C6 series differ by line style and marker shape, and the key says so in words", lines.length === 2 && lines[0] !== lines[1] && shapes.size === 2 && /Done \(solid line, round markers\)/.test(key) && /Added \(dashed line, square markers\)/.test(key), `${lines.join(",")} ${[...shapes].join(",")} ${key.replace(/<[^>]+>/g, " ").trim().slice(0, 120)}`]);
+
+  const bad = [
+    chart({ ...spend, id: "b1", data: [] }),
+    chart({ ...spend, id: "b2", data: [{ project: "A", usd: "lots" }] }),
+    chart({ ...spend, id: "b3", summary: " " }),
+    chart({ kind: "line", id: "b4", title: "t", summary: "s", x: "d", data: [{ d: "a", a: 1, b: 1, c: 1, e: 1, f: 1 }], series: ["a", "b", "c", "e", "f"].map((k) => ({ key: k, label: k })) }),
+  ];
+  const named = [/at least one row/i, /usd.*number|number.*usd/i, /summary/i, /at most 4 series/i];
+  results.push(["C7 bad chart input is refused with a message that names the problem", bad.every((h, i) => h.startsWith("ERROR") && named[i].test(h)), bad.map((h) => h.slice(0, 70)).join(" | ")]);
+
+  const tl = Timeline && Event ? render(() => Timeline({ label: "Revival", id: "t-rev", children: [Event({ key: 1, date: "2026-12-15", title: "Poncho PR #1 merged", status: "done" }), Event({ key: 2, date: "Next week", title: "Charts", status: "current" })] })) : "ERROR Timeline missing";
+  const tlOk = /<ol class="doc-timeline" id="t-rev" data-block-id="t-rev" data-block="timeline" aria-label="Revival">/.test(tl) && /<time class="doc-event__date" datetime="2026-12-15">2026-12-15<\/time>/i.test(tl) && /<span class="doc-event__date">Next week<\/span>/.test(tl) && /doc-event__status">Done</.test(tl) && /doc-event__status">Now</.test(tl);
+  results.push(["C8 a Timeline is an ordered list of dated events with the status printed", tlOk, tl.slice(0, 200)]);
+
+  return report("regress", results);
 }
 
 function statusRegressions(): boolean {

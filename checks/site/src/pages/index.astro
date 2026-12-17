@@ -9,6 +9,9 @@ import Stat from '../../../../patterns/astro/Stat.astro';
 import Stats from '../../../../patterns/astro/Stats.astro';
 import Step from '../../../../patterns/astro/Step.astro';
 import Steps from '../../../../patterns/astro/Steps.astro';
+import Chart from '../../../../patterns/astro/Chart.astro';
+import Event from '../../../../patterns/astro/Event.astro';
+import Timeline from '../../../../patterns/astro/Timeline.astro';
 import StatusChip from '../../../../patterns/astro/StatusChip.astro';
 import Tab from '../../../../patterns/astro/Tab.astro';
 import Table from '../../../../patterns/astro/Table.astro';
@@ -27,6 +30,9 @@ import * as fx from '../../../fixture';
 <x-fx data-name="steps"><Steps label={fx.steps.label}>{fx.steps.items.map((s) => <Step title={s.title} status={s.status}><p>{s.body}</p></Step>)}</Steps></x-fx>
 <x-fx data-name="tree"><FileTree {...fx.tree} /></x-fx>
 <x-fx data-name="stats"><Stats label={fx.stats.label}>{fx.stats.items.map((s) => <Stat {...s} />)}</Stats></x-fx>
+<x-fx data-name="chart-bar"><Chart {...fx.barChart} /></x-fx>
+<x-fx data-name="chart-line"><Chart {...fx.lineChart} /></x-fx>
+<x-fx data-name="timeline"><Timeline label={fx.timeline.label}>{fx.timeline.items.map((e) => <Event date={e.date} title={e.title} status={e.status}>{e.body ? <p>{e.body}</p> : null}</Event>)}</Timeline></x-fx>
 <x-fx data-name="stats-status"><Stats label={fx.statusStats.label}>{fx.statusStats.items.map((s) => <Stat {...s} />)}</Stats></x-fx>
 <x-fx data-name="doc"><Doc id="doc-sample"><h3>{fx.prose.heading}</h3><p>{fx.prose.lead}</p><ul>{fx.prose.items.map((i) => <li>{i}</li>)}</ul></Doc></x-fx>
 <x-fx data-name="r-callouts">{fx.regress.callouts.map((c) => <Callout id={c.id} tone={c.tone}><p>{c.body}</p></Callout>)}</x-fx>
@@ -36,5 +42,6 @@ import * as fx from '../../../fixture';
 <x-fx data-name="r-diff"><Diff {...fx.regress.diff} /></x-fx>
 <x-fx data-name="r-stat-tones"><Stats label="Tones" id="r-stat-tones">{fx.regressStatus.stats.map((s) => <Stat {...s} />)}</Stats></x-fx>
 <x-fx data-name="r-chip-long"><Doc id="r-chip-long"><p>Rollout is <StatusChip {...fx.regressStatus.longChip} /> today.</p><Table id="r-chip-long-table" caption="Long chip" columns={["Region", "Status"]} rows={[["LATAM", { chip: fx.regressStatus.longChip }]]} rowHeaders /></Doc></x-fx>
+{Object.entries(fx.regressCharts).map(([name, props]) => <x-fx data-name={name}><Chart {...props} /></x-fx>)}
 <x-fx data-name="r-tabs"><Tabs label={fx.regress.tabs.label} id={fx.regress.tabs.id}>{fx.regress.tabs.items.map((t) => <Tab id={t.id} label={t.label}><p id={t.target}>{t.body}</p></Tab>)}</Tabs></x-fx>
 </body></html>

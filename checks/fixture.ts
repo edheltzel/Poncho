@@ -1,4 +1,4 @@
-import type { CalloutProps, CodeProps, DiffProps, FileTreeProps, StatProps, StatusChipProps, StepProps, TableProps, TabProps } from "../patterns/document";
+import type { CalloutProps, ChartProps, EventProps, TimelineProps, CodeProps, DiffProps, FileTreeProps, StatProps, StatusChipProps, StepProps, TableProps, TabProps } from "../patterns/document";
 
 export const callouts: (CalloutProps & { body: string })[] = [
   { tone: "note", title: "Block ids", body: "Every block carries a stable data-block-id, so review comments can point at it." },
@@ -137,4 +137,47 @@ export const prose = {
   heading: "Billing retry",
   lead: "We retry failed charges four times over seven days. Each attempt reuses the charge id with the attempt number as an idempotency key.",
   items: ["Retries run from the queue worker.", "Customers get one email, after the second failure."],
+};
+
+export const barChart: ChartProps = {
+  kind: "bar",
+  title: "Failed charges recovered by attempt",
+  summary: "Most recoveries come on the first retry: 412 charges. The second retry recovers 188, the third 61 and the fourth 9.",
+  x: "attempt",
+  xLabel: "Attempt",
+  series: [{ key: "recovered", label: "Recovered" }],
+  data: [{ attempt: "First retry", recovered: 412 }, { attempt: "Second retry", recovered: 188 }, { attempt: "Third retry", recovered: 61 }, { attempt: "Fourth retry", recovered: 9 }],
+};
+
+export const lineChart: ChartProps = {
+  kind: "line",
+  title: "Retries per day",
+  summary: "Recovered charges climb from 40 to 96 over the week while failures fall from 70 to 31, crossing on Wednesday.",
+  x: "day",
+  xLabel: "Day",
+  series: [{ key: "recovered", label: "Recovered" }, { key: "failed", label: "Still failing" }],
+  data: [{ day: "Mon", recovered: 40, failed: 70 }, { day: "Tue", recovered: 52, failed: 61 }, { day: "Wed", recovered: 66, failed: 55 }, { day: "Thu", recovered: 81, failed: 42 }, { day: "Fri", recovered: 96, failed: 31 }],
+};
+
+export const timeline: TimelineProps & { items: (EventProps & { body?: string })[] } = {
+  label: "Retry launch",
+  items: [
+    { date: "2026-11-02", title: "Queue ships", status: "done", body: "Failed charges land in retry_queue." },
+    { date: "2026-12-01", title: "EU goes live", status: "current" },
+    { date: "Q1 2027", title: "Every region", status: "todo", body: "After the card network signs off." },
+  ],
+};
+
+export const regressCharts: Record<string, ChartProps> = {
+  "r-chart-bars": {
+    kind: "bar", id: "r-chart-bars", title: "Margin by quarter", summary: "Two quarters lose money; the third series is a plan.", x: "q", prefix: "$", decimals: 1,
+    series: [{ key: "a", label: "Actual" }, { key: "b", label: "Forecast" }, { key: "c", label: "Plan" }],
+    data: [{ q: "Q1", a: 12.5, b: 10, c: 8 }, { q: "Q2 with a label far too long to print", a: -4.25, b: 0, c: 2 }, { q: "Q3", a: -1200.5, b: -900, c: 0 }],
+  },
+  "r-chart-one": { kind: "line", id: "r-chart-one", title: "One reading", summary: "A single value of 7.", x: "d", series: [{ key: "v", label: "Reading" }], data: [{ d: "Mon", v: 7 }] },
+  "r-chart-four": {
+    kind: "line", id: "r-chart-four", title: "Four series", summary: "Four series cross around zero.", x: "d", suffix: "%",
+    series: [{ key: "a", label: "A" }, { key: "b", label: "B" }, { key: "c", label: "C" }, { key: "e", label: "E" }],
+    data: [{ d: "1", a: 0, b: -5, c: 3, e: 0.25 }, { d: "2", a: 2, b: 5, c: -3, e: 1.5 }],
+  },
 };
