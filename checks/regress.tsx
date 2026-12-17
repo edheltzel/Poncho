@@ -181,6 +181,11 @@ function chartRegressions(): boolean {
   const edgeOk = edges.every((h) => !h.startsWith("ERROR") && !/NaN|Infinity/.test(svgOf(h)) && numbersIn(svgOf(h)).every(Number.isFinite));
   results.push(["C12 values outside the supported range and bad decimals are refused by name; the range edges draw", extreme.every((h, i) => h.startsWith("ERROR") && !/RangeError|precision/i.test(h) && (i < 2 ? /supported range/i : /decimals/i).test(h)) && edgeOk, extreme.map((h) => h.slice(0, 70)).join(" | ") + ` edges ${edgeOk}`]);
 
+  const big = chart({ ...spend, id: "c-big", decimals: undefined, data: [{ project: "A", usd: 1234567890123 }, { project: "B", usd: 1234567890124 }] });
+  const bigValues = texts(svgOf(big), "doc-chart__value");
+  const bigTable = big.match(/<details[\s\S]*<\/details>/)?.[0] ?? "";
+  results.push(["C13 distinct values stay distinct on the chart and in the table without decimals", JSON.stringify(bigValues) === JSON.stringify(["$1,234,567,890,123", "$1,234,567,890,124"]) && bigTable.includes(">$1,234,567,890,123<") && bigTable.includes(">$1,234,567,890,124<"), bigValues.join(", ")]);
+
   return report("regress", results);
 }
 
