@@ -425,6 +425,8 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   const same = await textBoxes(["r-chart-coincident", "r-chart-four", "r-chart-longkey"]);
   const named = same[0].values.slice().sort().join(",") === ["East 5", "North 5", "South 5", "West 5"].join(",");
   results.push(["R17 equal values in several series print one readable, named label each", same.every((c) => c.overlaps.length === 0 && c.outside.length === 0) && named, JSON.stringify(same.map((c) => ({ id: c.id, values: c.values, overlaps: c.overlaps })))]);
+  const thinned = await textBoxes(["r-chart-days50", "r-chart-days47"]);
+  results.push(["R18 thinned labels and values keep the last point clear of the one before", thinned.every((c) => c.overlaps.length === 0 && c.outside.length === 0 && c.values.length > 1), JSON.stringify(thinned.map((c) => ({ id: c.id, width: c.width, values: c.values.length, overlaps: c.overlaps.slice(0, 3) })))]);
   results.push(["R15 chart labels and ticks stay inside the chart and do not overprint, however wide they are", margins.every((c) => c.outside.length === 0 && c.overlaps.length === 0), JSON.stringify(margins.filter((c) => c.outside.length || c.overlaps.length).map((c) => ({ id: c.id, outside: c.outside, overlaps: c.overlaps }))).slice(0, 300)]);
 
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
