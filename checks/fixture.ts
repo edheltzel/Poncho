@@ -186,6 +186,7 @@ export const regressCharts: Record<string, ChartProps> = {
   "r-chart-wlabel": { kind: "bar", id: "r-chart-wlabel", title: "Wide label", summary: "One bar with a very wide label.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", a: 3 }, { q: "Short", a: 5 }] },
   "r-chart-million": { kind: "line", id: "r-chart-million", title: "Million", summary: "Values up to one million.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "Q1", a: 250000 }, { q: "Q2", a: 1000000 }] },
   "r-chart-dates": { kind: "line", id: "r-chart-dates", title: "Daily", summary: "Twelve days at one million each.", x: "d", series: [{ key: "a", label: "East" }], data: Array.from({ length: 12 }, (_, i) => ({ d: `2026-01-${String(i + 1).padStart(2, "0")}`, a: 1000000 })) },
+  "r-chart-coincident": { kind: "line", id: "r-chart-coincident", title: "Coincident", summary: "Four regions all at 5 in Q1.", x: "q", series: [{ key: "e", label: "East" }, { key: "w", label: "West" }, { key: "s", label: "South" }, { key: "n", label: "North" }], data: [{ q: "Q1", e: 5, w: 5, s: 5, n: 5 }] },
   "r-chart-one": { kind: "line", id: "r-chart-one", title: "One reading", summary: "A single value of 7.", x: "d", series: [{ key: "v", label: "Reading" }], data: [{ d: "Mon", v: 7 }] },
   "r-chart-four": {
     kind: "line", id: "r-chart-four", title: "Four series", summary: "Four series cross around zero.", x: "d", suffix: "%",
