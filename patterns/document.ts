@@ -198,9 +198,10 @@ function markerPath(shape: string, x: number, y: number): string {
 
 export function chartModel(props: ChartProps): ChartModel {
   const { kind, title, summary, x, xLabel, series, data, id } = props;
-  if (!title?.trim()) throw new Error("Chart needs a title.");
-  if (!summary?.trim()) throw new Error("Chart needs a summary: one or two sentences that say what it shows, for screen readers.");
+  if (!hasVisibleText(title)) throw new Error("Chart needs a title with visible text.");
+  if (!hasVisibleText(summary)) throw new Error("Chart needs a summary: one or two sentences that say what it shows, for screen readers.");
   if (!data?.length) throw new Error("Chart needs at least one row of data.");
+  series?.forEach((s, j) => { if (!hasVisibleText(s.label)) throw new Error(`Chart series ${j + 1} needs a label with visible text.`); });
   if (!series?.length || series.length > 4) throw new Error(`Chart takes at most 4 series and at least 1; got ${series?.length ?? 0}.`);
   data.forEach((row, i) => {
     if (row[x] === undefined || row[x] === "") throw new Error(`Chart row ${i + 1}: "${x}" is missing.`);
