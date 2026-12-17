@@ -202,6 +202,10 @@ function chartRegressions(): boolean {
   results.push(["C15 a joined emoji reserves at least 16 units at 12.5 px, in margins and truncation alike", oneJoined >= 16 && reserve >= 18 * 16 + 7 && doc.textWidth(joined.repeat(2), 12.5) === 2 * oneJoined, `one ${oneJoined}, eighteen ${reserve}`]);
 
 
+  const noSegmenter = Bun.spawnSync(["bun", "-e", `delete (Intl as { Segmenter?: unknown }).Segmenter; const d = await import(${JSON.stringify(join(import.meta.dir, "..", "patterns", "document.ts"))}); const m = d.chartModel({ kind: "bar", title: "T", summary: "S", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "Caf\\u00e9 ${"\\u{1F469}\\u200D\\u{1F4BB}"} " + "m".repeat(60), a: 1 }] }); console.log(JSON.stringify([d.graphemes("ab").length, m.labels[0].text.endsWith("\\u2026")]));`]);
+  const segOut = noSegmenter.stdout.toString().trim();
+  results.push(["C16 charts still render when Intl.Segmenter is missing", noSegmenter.exitCode === 0 && segOut === "[2,true]", segOut || noSegmenter.stderr.toString().split("\n").find((l) => /error/i.test(l))?.slice(0, 120)]);
+
   return report("regress", results);
 }
 
