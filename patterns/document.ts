@@ -185,16 +185,28 @@ const charWidth = (c: string): number => {
   return 0.66;
 };
 
+const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+
+export function graphemes(text: string): string[] {
+  return [...segmenter.segment(text)].map((g) => g.segment);
+}
+
+const graphemeWidth = (g: string): number => {
+  const base = g.normalize("NFC");
+  if (/\p{Extended_Pictographic}/u.test(base)) return 1.1;
+  return charWidth([...base][0] ?? " ");
+};
+
 export function textWidth(text: string, size: number, mono = false): number {
-  const chars = [...text];
-  return Math.ceil(size * (mono ? chars.length * 0.64 : chars.reduce((w, c) => w + charWidth(c), 0)));
+  const parts = graphemes(text);
+  return Math.ceil(size * (mono ? parts.length * 0.64 : parts.reduce((w, g) => w + graphemeWidth(g), 0)));
 }
 
 function fitText(text: string, max: number, size: number): string {
   if (textWidth(text, size) <= max) return text;
-  const chars = [...text];
-  while (chars.length > 1 && textWidth(`${chars.join("").trimEnd()}\u2026`, size) > max) chars.pop();
-  return `${chars.join("").trimEnd()}\u2026`;
+  const parts = graphemes(text);
+  while (parts.length > 1 && textWidth(`${parts.join("").trimEnd()}\u2026`, size) > max) parts.pop();
+  return `${parts.join("").trimEnd()}\u2026`;
 }
 
 function fitNames(names: string[], max: number, size: number): string[] {
