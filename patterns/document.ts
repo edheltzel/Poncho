@@ -41,7 +41,7 @@ export const toneStatus: Record<ChipTone, string> = { ok: "OK", warn: "Warning",
 
 export function chipLabel({ label }: StatusChipProps): string {
   const text = label.trim();
-  if (!text) throw new Error("StatusChip needs a label. Colour is never the only signal, so the status must be printed.");
+  if (!text.replace(/[\s\p{Default_Ignorable_Code_Point}]/gu, "")) throw new Error("StatusChip needs a label. Colour is never the only signal, so the status must be printed.");
   return text;
 }
 
