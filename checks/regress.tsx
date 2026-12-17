@@ -371,6 +371,22 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   results.push(["R12 a long status chip wraps inside a 320 px page, inline and in a table", chipFit.page <= chipFit.view && chipFit.inline <= chipFit.column, JSON.stringify(chipFit)]);
   await c320.close();
 
+  for (const theme of ["light", "dark"]) {
+    const cs = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ps = await cs.newPage();
+    await ps.goto(base + path);
+    const fills = await ps.evaluate((t) => {
+      document.documentElement.dataset.theme = t;
+      const fig = document.getElementById("r-chart-bars4")!;
+      const swatch = [...fig.querySelectorAll<SVGPathElement>(".doc-chart__swatch .doc-chart__bar")].map((p) => getComputedStyle(p).fill);
+      const plot = [0, 1, 2, 3].map((j) => getComputedStyle(fig.querySelector(`svg[role=img] .doc-chart__bar[data-series="${j}"]`)!).fill);
+      return { swatch, plot };
+    }, theme);
+    const same = fills.swatch.length === 4 && fills.swatch.every((f, j) => f === fills.plot[j]) && new Set(fills.plot).size === 4;
+    results.push([`R13 each bar key swatch paints like its series (${theme})`, same, JSON.stringify(fills).slice(0, 300)]);
+    await cs.close();
+  }
+
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p3 = await c3.newPage();
   const errors: string[] = [];

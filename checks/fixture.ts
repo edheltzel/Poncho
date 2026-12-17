@@ -174,6 +174,11 @@ export const regressCharts: Record<string, ChartProps> = {
     series: [{ key: "a", label: "Actual" }, { key: "b", label: "Forecast" }, { key: "c", label: "Plan" }],
     data: [{ q: "Q1", a: 12.5, b: 10, c: 8 }, { q: "Q2 with a label far too long to print", a: -4.25, b: 0, c: 2 }, { q: "Q3", a: -1200.5, b: -900, c: 0 }],
   },
+  "r-chart-bars4": {
+    kind: "bar", id: "r-chart-bars4", title: "Four bar series", summary: "Each series is one more than the last.", x: "q",
+    series: [{ key: "a", label: "One" }, { key: "b", label: "Two" }, { key: "c", label: "Three" }, { key: "e", label: "Four" }],
+    data: [{ q: "Q1", a: 1, b: 2, c: 3, e: 4 }],
+  },
   "r-chart-one": { kind: "line", id: "r-chart-one", title: "One reading", summary: "A single value of 7.", x: "d", series: [{ key: "v", label: "Reading" }], data: [{ d: "Mon", v: 7 }] },
   "r-chart-four": {
     kind: "line", id: "r-chart-four", title: "Four series", summary: "Four series cross around zero.", x: "d", suffix: "%",
