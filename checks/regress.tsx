@@ -96,6 +96,10 @@ function statusRegressions(): boolean {
   const empty = StatusChip ? render(() => StatusChip({ tone: "ok", label: "  " })) : "";
   results.push(["S1a a StatusChip without a label is refused", /^ERROR .*label/i.test(empty), empty.slice(0, 120) || "StatusChip missing"]);
 
+  const invisible = ["\u200B", "\u200B\u2060 \uFEFF", "\u00AD\u200D"].map((label) => (StatusChip ? render(() => StatusChip({ tone: "warn", label })) : ""));
+  const kept = ["\u{1F469}\u200D\u{1F4BB} Dev", "Done\u200B"].map((label) => (StatusChip ? render(() => StatusChip({ tone: "ok", label })) : "ERROR"));
+  results.push(["S1c a label of only zero-width or invisible characters is refused; joiners inside real text are kept", invisible.every((h) => /^ERROR .*label/i.test(h)) && kept.every((h) => !h.startsWith("ERROR")) && kept[0].includes("\u200D"), invisible.map((h) => h.slice(0, 40)).join(" | ")]);
+
   const tones = StatusChip ? ["ok", "warn", "info", "stop", "neutral"].map((tone) => render(() => StatusChip({ tone, label: tone }))) : [];
   const glyphs = new Set(tones.map((h) => h.match(/<svg[\s\S]*?<\/svg>/)?.[0] ?? ""));
   results.push(["S1b each tone has its own glyph shape", tones.length === 5 && glyphs.size === 5 && !glyphs.has(""), `${glyphs.size} shapes`]);
