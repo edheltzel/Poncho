@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import {
-  blockSeed, codeLines, diffLines, resolveId, statusLabel, toneLabel, treeSeed,
-  type CalloutProps, type CodeProps, type DiffProps, type DocProps, type FigureProps, type FileTreeProps,
-  type StatProps, type StatsProps, type StepProps, type StepsProps, type TableProps, type TabProps, type TabsProps, type TreeEntry,
+  blockSeed, chipGlyph, chipLabel, codeLines, diffLines, isChipCell, resolveId, statusLabel, toneLabel, treeSeed, trendArrow, trendLabel,
+  type CalloutProps, type Cell, type CodeProps, type DiffProps, type DocProps, type FigureProps, type FileTreeProps,
+  type StatProps, type StatsProps, type StatusChipProps, type StepProps, type StepsProps, type TableProps, type TabProps, type TabsProps, type TreeEntry,
 } from "../document";
 
 declare module "react" {
@@ -39,6 +39,20 @@ export function Figure({ caption, number, id, children }: FigureProps & Kids) {
   );
 }
 
+export function StatusChip({ tone, label }: StatusChipProps) {
+  const text = chipLabel({ tone, label });
+  return (
+    <span className="doc-chip" data-tone={tone}>
+      <svg className="doc-chip__glyph" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d={chipGlyph[tone]} /></svg>
+      {text}
+    </span>
+  );
+}
+
+function CellContent({ cell }: { cell: Cell }) {
+  return isChipCell(cell) ? <StatusChip {...cell.chip} /> : <>{cell}</>;
+}
+
 export function Table({ columns, rows, caption, rowHeaders = false, align, id }: TableProps) {
   const bid = resolveId("table", id, caption ?? columns.join("|"));
   const cls = (j: number) => (align?.[j] && align[j] !== "left" ? `is-${align[j]}` : undefined);
@@ -49,7 +63,7 @@ export function Table({ columns, rows, caption, rowHeaders = false, align, id }:
         <thead><tr>{columns.map((c, j) => <th key={j} scope="col" className={cls(j)}>{c}</th>)}</tr></thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i}>{row.map((cell, j) => (rowHeaders && j === 0 ? <th key={j} scope="row" className={cls(j)}>{cell}</th> : <td key={j} className={cls(j)}>{cell}</td>))}</tr>
+            <tr key={i}>{row.map((cell, j) => (rowHeaders && j === 0 ? <th key={j} scope="row" className={cls(j)}><CellContent cell={cell} /></th> : <td key={j} className={cls(j)}><CellContent cell={cell} /></td>))}</tr>
           ))}
         </tbody>
       </table>
@@ -150,12 +164,14 @@ export function Stats({ label, id, children }: StatsProps & Kids) {
   );
 }
 
-export function Stat({ label, value, delta }: StatProps) {
+export function Stat({ label, value, delta, tone, trend }: StatProps) {
   return (
-    <div className="doc-stat">
+    <div className="doc-stat" data-tone={tone}>
       <dt>{label}</dt>
       <dd className="doc-stat__value">{value}</dd>
-      {delta ? <dd className="doc-stat__delta">{delta}</dd> : null}
+      {trend ? (
+        <dd className="doc-stat__delta"><span className="doc-stat__trend" aria-hidden="true">{trendArrow[trend]}</span> {trendLabel[trend]}{delta ? `, ${delta}` : ""}</dd>
+      ) : delta ? <dd className="doc-stat__delta">{delta}</dd> : null}
     </div>
   );
 }

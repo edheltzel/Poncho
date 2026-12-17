@@ -1,9 +1,10 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Browser } from "playwright";
 import * as doc from "../patterns/document";
+import * as react from "../patterns/react/document";
 import { collisionSamples, regressionSamples } from "./samples";
 
 type Result = [string, boolean, string?];
@@ -32,6 +33,83 @@ export function staticRegressions(): boolean {
   results.push(["R1b blockSeed keeps word breaks and collapses whitespace", seedOk, typeof seed === "function" ? "" : "blockSeed missing"]);
   const kinds = doc.diffLines("--- a/src/count.ts\n+++ b/src/count.ts\n@@ -1,3 +1,3 @@\n let count = 1;\n---count;\n+++count;\n export { count };\n").map((l) => l.kind).join(",");
   results.push(["R3 ---count; and +++count; inside a hunk are del and add", kinds === "meta,meta,hunk,same,del,add,same", kinds]);
+  return report("regress", results) && statusRegressions();
+}
+
+type Rgb = [number, number, number];
+
+function hex(value: string): Rgb {
+  const h = value.trim().replace("#", "");
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
+}
+
+function luminance([r, g, b]: Rgb): number {
+  const c = [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+export function contrast(a: Rgb, b: Rgb): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function mix(tone: Rgb, base: Rgb, share: number): Rgb {
+  return tone.map((v, i) => Math.round(v * share + base[i] * (1 - share))) as Rgb;
+}
+
+export function themeTokens(css: string): Record<"light" | "dark", Record<string, Rgb>> {
+  const block = (sel: RegExp) => {
+    const body = css.match(sel)?.[1] ?? "";
+    return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6});/g)].map((m) => [m[1], hex(m[2])]));
+  };
+  const light = block(/:root\s*\{([\s\S]*?)\}/);
+  return { light, dark: { ...light, ...block(/:root\[data-theme="dark"\]\s*\{([\s\S]*?)\}/) } };
+}
+
+export const statusTones = ["ok", "warn", "info", "stop"] as const;
+
+export function toneContrast(css: string) {
+  const themes = themeTokens(css);
+  return (["light", "dark"] as const).flatMap((theme) => {
+    const t = themes[theme];
+    return statusTones.map((tone) => {
+      const c = t[tone];
+      if (!c) return { theme, tone, mark: 0, text: 0 };
+      const tint = mix(c, t.panel, 0.12);
+      const mark = Math.min(contrast(c, t.page), contrast(c, t.surface), contrast(c, t.panel), contrast(c, tint));
+      return { theme, tone, mark, text: contrast(t.ink, tint) };
+    });
+  });
+}
+
+function statusRegressions(): boolean {
+  const results: Result[] = [];
+  const r = react as Record<string, unknown>;
+  const StatusChip = r.StatusChip as ((p: { tone: string; label: string }) => ReturnType<typeof react.Stat>) | undefined;
+  const render = (el: () => unknown) => { try { return renderToStaticMarkup(el() as never); } catch (e) { return `ERROR ${(e as Error).message}`; } };
+
+  const chip = StatusChip ? render(() => StatusChip({ tone: "warn", label: "At risk" })) : "";
+  results.push(["S1 StatusChip prints its label with the tone and a hidden glyph", /class="doc-chip"/.test(chip) && /data-tone="warn"/.test(chip) && chip.includes("At risk") && /<svg[^>]*aria-hidden="true"/.test(chip), chip.slice(0, 160) || "StatusChip missing"]);
+
+  const empty = StatusChip ? render(() => StatusChip({ tone: "ok", label: "  " })) : "";
+  results.push(["S1a a StatusChip without a label is refused", /^ERROR .*label/i.test(empty), empty.slice(0, 120) || "StatusChip missing"]);
+
+  const tones = StatusChip ? ["ok", "warn", "info", "stop", "neutral"].map((tone) => render(() => StatusChip({ tone, label: tone }))) : [];
+  const glyphs = new Set(tones.map((h) => h.match(/<svg[\s\S]*?<\/svg>/)?.[0] ?? ""));
+  results.push(["S1b each tone has its own glyph shape", tones.length === 5 && glyphs.size === 5 && !glyphs.has(""), `${glyphs.size} shapes`]);
+
+  const table = render(() => react.Table({ caption: "Status", columns: ["Phase", "Status"], rows: [["rd-p2", { chip: { tone: "ok", label: "Done" } } as never]], rowHeaders: true }));
+  results.push(["S2 a Table cell can hold a status chip", /<td[^>]*><span class="doc-chip" data-tone="ok"/.test(table) && table.includes("Done") && !table.includes("[object Object]"), table.slice(table.indexOf("<tbody"), table.indexOf("<tbody") + 200)]);
+
+  const stat = render(() => react.Stats({ label: "Board", children: react.Stat({ label: "Blocked", value: 2, tone: "stop", trend: "up", delta: "since Monday" } as never) }));
+  results.push(["S3 a Stat with tone and trend prints the trend word and hides the arrow", /class="doc-stat" data-tone="stop"/.test(stat) && /<dd class="doc-stat__delta"><span class="doc-stat__trend" aria-hidden="true">/.test(stat) && stat.includes("Up") && stat.includes("since Monday"), stat.slice(stat.indexOf("doc-stat\""), stat.indexOf("doc-stat\"") + 260)]);
+
+  const css = readFileSync(join(import.meta.dir, "..", "patterns", "tokens.css"), "utf8");
+  const rows = toneContrast(css);
+  const weak = rows.filter((x) => x.mark < 3 || x.text < 4.5);
+  const worst = rows.length ? `${Math.min(...rows.map((x) => x.mark)).toFixed(2)}:1 mark, ${Math.min(...rows.map((x) => x.text)).toFixed(2)}:1 text` : "";
+  results.push(["S4 status tokens reach 3:1 as marks and 4.5:1 for ink on their tint, light and dark", weak.length === 0, weak.length ? `weak: ${weak.map((x) => `${x.theme} ${x.tone} ${x.mark.toFixed(2)}/${x.text.toFixed(2)}`).join(", ")}` : worst]);
+
   return report("regress", results);
 }
 

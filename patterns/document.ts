@@ -1,7 +1,10 @@
 export type Tone = "note" | "tip" | "warn" | "stop";
 export type StepStatus = "done" | "current" | "todo";
 export type Align = "left" | "center" | "right";
-export type Cell = string | number;
+export type ChipTone = "ok" | "warn" | "info" | "stop" | "neutral";
+export type Trend = "up" | "down" | "flat";
+export type StatusChipProps = { tone: ChipTone; label: string };
+export type Cell = string | number | { chip: StatusChipProps };
 export type TreeEntry = { name: string; note?: string; children?: TreeEntry[] };
 
 export type DocProps = { id?: string };
@@ -16,12 +19,32 @@ export type StepsProps = { label: string; id?: string };
 export type StepProps = { title: string; status?: StepStatus; id?: string };
 export type FileTreeProps = { entries: TreeEntry[]; label: string; id?: string };
 export type StatsProps = { label: string; id?: string };
-export type StatProps = { label: string; value: Cell; delta?: string };
+export type StatProps = { label: string; value: string | number; delta?: string; tone?: ChipTone; trend?: Trend };
 
 export type DiffLine = { kind: "add" | "del" | "hunk" | "meta" | "same"; text: string };
 
 export const toneLabel: Record<Tone, string> = { note: "Note", tip: "Tip", warn: "Warning", stop: "Stop" };
 export const statusLabel: Record<StepStatus, string> = { done: "Done", current: "Now", todo: "Next" };
+export const trendLabel: Record<Trend, string> = { up: "Up", down: "Down", flat: "Flat" };
+export const trendArrow: Record<Trend, string> = { up: "\u2191", down: "\u2193", flat: "\u2192" };
+
+export const chipGlyph: Record<ChipTone, string> = {
+  ok: "M2.5 7.5l3 3 6-7",
+  warn: "M7 1.5l6 11H1zM7 5.5v3.5M7 10.5v1",
+  info: "M7 1.4a5.6 5.6 0 1 0 0 11.2a5.6 5.6 0 1 0 0-11.2zM7 6v4.5M7 3.8v1",
+  stop: "M1.5 1.5h11v11h-11zM4.5 4.5l5 5M9.5 4.5l-5 5",
+  neutral: "M7 1.4a5.6 5.6 0 1 0 0 11.2a5.6 5.6 0 1 0 0-11.2z",
+};
+
+export function chipLabel({ label }: StatusChipProps): string {
+  const text = label.trim();
+  if (!text) throw new Error("StatusChip needs a label. Colour is never the only signal, so the status must be printed.");
+  return text;
+}
+
+export function isChipCell(cell: Cell): cell is { chip: StatusChipProps } {
+  return typeof cell === "object" && cell !== null && "chip" in cell;
+}
 
 export function blockId(kind: string, seed: string): string {
   let h = 0x811c9dc5;

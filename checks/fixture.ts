@@ -1,4 +1,4 @@
-import type { CalloutProps, CodeProps, DiffProps, FileTreeProps, StatProps, StepProps, TableProps, TabProps } from "../patterns/document";
+import type { CalloutProps, CodeProps, DiffProps, FileTreeProps, StatProps, StatusChipProps, StepProps, TableProps, TabProps } from "../patterns/document";
 
 export const callouts: (CalloutProps & { body: string })[] = [
   { tone: "note", title: "Block ids", body: "Every block carries a stable data-block-id, so review comments can point at it." },
@@ -19,6 +19,27 @@ export const table: TableProps = {
   ],
   rowHeaders: true,
   align: ["left", "left", "left", "right"],
+};
+
+export const chips: StatusChipProps[] = [
+  { tone: "ok", label: "Done" },
+  { tone: "warn", label: "At risk" },
+  { tone: "info", label: "In review" },
+  { tone: "stop", label: "Blocked" },
+  { tone: "neutral", label: "Not started" },
+];
+
+export const statusTable: TableProps = {
+  caption: "Retry rollout by region",
+  columns: ["Region", "Owner", "Status", "Note"],
+  rows: [
+    ["EU", "Billing", { chip: { tone: "ok", label: "Done" } }, "Live since 2 Dec"],
+    ["US", "Billing", { chip: { tone: "info", label: "In review" } }, "QA pass booked"],
+    ["APAC", "Payments", { chip: { tone: "warn", label: "At risk" } }, "Bank holiday window"],
+    ["LATAM", "Payments", { chip: { tone: "stop", label: "Blocked" } }, "Waiting on the card network"],
+    ["Africa", "Growth", { chip: { tone: "neutral", label: "Not started" } }, "Next quarter"],
+  ],
+  rowHeaders: true,
 };
 
 export const code: CodeProps = {
@@ -74,6 +95,16 @@ export const stats: { label: string; items: StatProps[] } = {
     { label: "Recovered", value: "68%", delta: "+12 pts on last month" },
     { label: "Charges", value: 1284 },
     { label: "Median retry", value: "2.1 d", delta: "down from 3.4 d" },
+  ],
+};
+
+export const statusStats: { label: string; items: StatProps[] } = {
+  label: "Rollout health",
+  items: [
+    { label: "Regions live", value: 1, tone: "ok", trend: "up", delta: "EU this week" },
+    { label: "At risk", value: 1, tone: "warn", trend: "flat" },
+    { label: "Blocked", value: 1, tone: "stop", trend: "down", delta: "from 2" },
+    { label: "In review", value: 1, tone: "info" },
   ],
 };
 
