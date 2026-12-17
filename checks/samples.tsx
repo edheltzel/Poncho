@@ -46,6 +46,7 @@ export const regressionSamples: Record<string, ReactElement> = {
   "r-figures": <Doc>{fx.regress.figures.map((f) => <Figure key={f.caption} caption={f.caption} number={f.number}><p>{f.caption}</p></Figure>)}</Doc>,
   "r-stats": <Stats label={fx.regress.stat.label}><Stat label={fx.regress.stat.label} value={fx.regress.stat.value} /></Stats>,
   "r-diff": <Diff {...fx.regress.diff} />,
+  "r-stat-tones": <Stats label="Tones" id="r-stat-tones">{fx.regressStatus.stats.map((s) => <Stat key={s.label} {...s} />)}</Stats>,
   "r-tabs": (
     <Tabs label={fx.regress.tabs.label} id={fx.regress.tabs.id}>
       {fx.regress.tabs.items.map((t) => <Tab key={t.id} id={t.id} label={t.label}><p id={t.target}>{t.body}</p></Tab>)}

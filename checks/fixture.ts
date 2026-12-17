@@ -108,6 +108,15 @@ export const statusStats: { label: string; items: StatProps[] } = {
   ],
 };
 
+export const regressStatus = {
+  stats: [
+    { label: "Uptime", value: "99.9%", tone: "ok" as const },
+    { label: "Latency", value: "420 ms", tone: "warn" as const },
+    { label: "Deploys", value: 3, tone: "info" as const },
+    { label: "Errors", value: 12, tone: "stop" as const },
+  ],
+};
+
 export const regress = {
   callouts: [
     { tone: "note" as const, id: "r-note-1", body: "First untitled note." },

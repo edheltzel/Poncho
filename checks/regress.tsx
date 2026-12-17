@@ -227,6 +227,27 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   results.push(["R5 a long stat value fits a 375 px viewport", wide.page <= wide.view, `page ${wide.page}px, value ${wide.value}px`]);
   await narrow.close();
 
+  for (const theme of ["light", "dark"]) {
+    const ct = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const pt = await ct.newPage();
+    await pt.goto(base + path);
+    const tones = await pt.evaluate((t) => {
+      document.documentElement.dataset.theme = t;
+      const probe = document.createElement("i");
+      document.body.append(probe);
+      const color = (v: string) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+      return [...document.querySelectorAll<HTMLElement>("#r-stat-tones .doc-stat[data-tone]")].map((s) => ({
+        tone: s.dataset.tone!,
+        want: color(`--${s.dataset.tone}`),
+        bar: getComputedStyle(s).boxShadow,
+        status: s.querySelector(".doc-stat__status")?.textContent ?? "",
+      }));
+    }, theme);
+    const wrong = tones.filter((x) => !x.bar.includes(x.want) || !x.status.trim());
+    results.push([`R11 each Stat tone draws its own colour and prints a status word (${theme})`, tones.length === 4 && wrong.length === 0, wrong.map((x) => `${x.tone}: want ${x.want}, bar ${x.bar.slice(0, 40)}, status "${x.status}"`).join("; ") || tones.map((x) => `${x.tone}=${x.status}`).join(", ")]);
+    await ct.close();
+  }
+
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p3 = await c3.newPage();
   const errors: string[] = [];
