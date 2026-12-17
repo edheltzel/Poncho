@@ -210,11 +210,13 @@ export function chartModel(props: ChartProps): ChartModel {
   if (!data?.length) throw new Error("Chart needs at least one row of data.");
   series?.forEach((s, j) => { if (!hasVisibleText(s.label)) throw new Error(`Chart series ${j + 1} needs a label with visible text.`); });
   if (!series?.length || series.length > 4) throw new Error(`Chart takes at most 4 series and at least 1; got ${series?.length ?? 0}.`);
+  if (props.decimals !== undefined && !(Number.isInteger(props.decimals) && props.decimals >= 0 && props.decimals <= 20)) throw new Error(`Chart decimals must be a whole number from 0 to 20; got ${props.decimals}.`);
   data.forEach((row, i) => {
     if (row[x] === undefined || row[x] === "") throw new Error(`Chart row ${i + 1}: "${x}" is missing.`);
     for (const s of series) {
       const v = row[s.key];
       if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`Chart row ${i + 1}: "${s.key}" must be a number, got ${JSON.stringify(v)}.`);
+      if (v !== 0 && (Math.abs(v) > 1e15 || Math.abs(v) < 1e-15)) throw new Error(`Chart row ${i + 1}: "${s.key}" is ${v}, outside the supported range (sizes from 1e-15 to 1e15). Scale the data and name the unit in suffix, for example " M".`);
     }
   });
   const bid = resolveId("chart", id, blockSeed(kind, title));
