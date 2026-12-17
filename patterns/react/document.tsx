@@ -189,7 +189,7 @@ export function Chart(props: ChartProps) {
               <li key={k.series}>
                 <svg className="doc-chart__swatch" viewBox="0 0 28 12" aria-hidden="true" focusable="false">
                   {kind === "bar"
-                    ? <path className="doc-chart__bar" data-series={k.series} data-fill={k.style.bar} d={k.bar} />
+                    ? <path className="doc-chart__bar" data-series={k.series} data-fill={k.style.bar} fill={k.paint} d={k.bar} />
                     : <><path className="doc-chart__line" data-series={k.series} data-style={k.style.line} d={k.line} /><path className="doc-chart__marker" data-series={k.series} data-shape={k.style.shape} d={k.marker} /></>}
                 </svg>
                 {`${k.label} (${k.words})`}
@@ -212,7 +212,7 @@ export function Chart(props: ChartProps) {
             ) : null}
             {m.grid.map((g, i) => <line key={`g${i}`} className="doc-chart__grid" x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} />)}
             {m.ticks.map((t, i) => <text key={`t${i}`} className="doc-chart__tick" x={t.x} y={t.y} textAnchor={t.anchor}>{t.text}</text>)}
-            {m.bars.map((b, i) => <path key={`b${i}`} className="doc-chart__bar" data-series={b.series} data-fill={b.fill} d={b.d} style={b.fill === "hatch" || b.fill === "dots" ? { fill: `url(#${m.bid}-${b.fill})` } : undefined} />)}
+            {m.bars.map((b, i) => <path key={`b${i}`} className="doc-chart__bar" data-series={b.series} data-fill={b.fill} fill={b.paint} d={b.d} />)}
             <line className="doc-chart__zero" x1={m.zero.x1} y1={m.zero.y1} x2={m.zero.x2} y2={m.zero.y2} />
             {m.lines.map((l) => <path key={`l${l.series}`} className="doc-chart__line" data-series={l.series} data-style={l.style} d={l.d} />)}
             {m.markers.map((p, i) => <path key={`p${i}`} className="doc-chart__marker" data-series={p.series} data-shape={p.shape} data-y={p.y} d={p.d} />)}

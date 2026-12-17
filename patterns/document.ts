@@ -140,10 +140,10 @@ export type ChartStyle = { line: string; lineWords: string; shape: string; shape
 export type ChartModel = {
   bid: string; titleId: string; descId: string; width: number; height: number;
   grid: Seg[]; zero: Seg; ticks: Pt[]; labels: Pt[]; values: Pt[];
-  bars: { d: string; series: number; fill: string }[];
+  bars: { d: string; series: number; fill: string; paint?: string }[];
   lines: { d: string; series: number; style: string }[];
   markers: { d: string; series: number; shape: string; y: string }[];
-  key: { label: string; words: string; series: number; style: ChartStyle; line: string; marker: string; bar: string }[];
+  key: { label: string; words: string; series: number; style: ChartStyle; line: string; marker: string; bar: string; paint?: string }[];
   patterns: { id: string; kind: "hatch" | "dots" }[];
   table: TableProps;
 };
@@ -220,6 +220,7 @@ export function chartModel(props: ChartProps): ChartModel {
     }
   });
   const bid = resolveId("chart", id, blockSeed(kind, title));
+  const paint = (j: number) => { const f = chartStyles[j].bar; return f === "hatch" || f === "dots" ? `url(#${bid}-${f})` : undefined; };
   const fmt = (v: number) => formatChartValue(v, props);
   const values = data.flatMap((row) => series.map((s) => row[s.key] as number));
   const sc = scaleFor(values);
@@ -254,7 +255,7 @@ export function chartModel(props: ChartProps): ChartModel {
       series.forEach((s, j) => {
         const v = row[s.key] as number;
         const a = X(Math.min(0, v)), b = X(Math.max(0, v)), y = y0 + j * barH;
-        m.bars.push({ d: `M${n1(a)} ${n1(y + 2)}H${n1(b)}V${n1(y + barH - 2)}H${n1(a)}Z`, series: j, fill: chartStyles[j].bar });
+        m.bars.push({ d: `M${n1(a)} ${n1(y + 2)}H${n1(b)}V${n1(y + barH - 2)}H${n1(a)}Z`, series: j, fill: chartStyles[j].bar, paint: paint(j) });
         m.values.push({ x: n1(v < 0 ? zx + 6 : b + 6), y: n1(y + barH / 2 + 4), anchor: "start", text: fmt(v) });
       });
     });
@@ -289,7 +290,7 @@ export function chartModel(props: ChartProps): ChartModel {
   if (series.length > 1) {
     m.key = series.map((s, j) => {
       const st = chartStyles[j];
-      return { label: s.label, words: kind === "bar" ? st.barWords : `${st.lineWords}, ${st.shapeWords}`, series: j, style: st, line: "M0 6H28", marker: markerPath(st.shape, 14, 6), bar: "M4 1H24V11H4Z" };
+      return { label: s.label, words: kind === "bar" ? st.barWords : `${st.lineWords}, ${st.shapeWords}`, series: j, style: st, line: "M0 6H28", marker: markerPath(st.shape, 14, 6), bar: "M4 1H24V11H4Z", paint: kind === "bar" ? paint(j) : undefined };
     });
   }
   return m;

@@ -13,7 +13,7 @@ const m = chartModel(Astro.props);
           <li>
             <svg class="doc-chart__swatch" viewBox="0 0 28 12" aria-hidden="true" focusable="false">
               {kind === 'bar'
-                ? <path class="doc-chart__bar" data-series={k.series} data-fill={k.style.bar} d={k.bar} />
+                ? <path class="doc-chart__bar" data-series={k.series} data-fill={k.style.bar} fill={k.paint} d={k.bar} />
                 : <Fragment><path class="doc-chart__line" data-series={k.series} data-style={k.style.line} d={k.line} /><path class="doc-chart__marker" data-series={k.series} data-shape={k.style.shape} d={k.marker} /></Fragment>}
             </svg>{`${k.label} (${k.words})`}</li>
         ))}
@@ -34,7 +34,7 @@ const m = chartModel(Astro.props);
         ) : null}
         {m.grid.map((g) => <line class="doc-chart__grid" x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} />)}
         {m.ticks.map((t) => <text class="doc-chart__tick" x={t.x} y={t.y} text-anchor={t.anchor}>{t.text}</text>)}
-        {m.bars.map((b) => <path class="doc-chart__bar" data-series={b.series} data-fill={b.fill} d={b.d} style={b.fill === 'hatch' || b.fill === 'dots' ? `fill:url(#${m.bid}-${b.fill})` : undefined} />)}
+        {m.bars.map((b) => <path class="doc-chart__bar" data-series={b.series} data-fill={b.fill} fill={b.paint} d={b.d} />)}
         <line class="doc-chart__zero" x1={m.zero.x1} y1={m.zero.y1} x2={m.zero.x2} y2={m.zero.y2} />
         {m.lines.map((l) => <path class="doc-chart__line" data-series={l.series} data-style={l.style} d={l.d} />)}
         {m.markers.map((p) => <path class="doc-chart__marker" data-series={p.series} data-shape={p.shape} data-y={p.y} d={p.d} />)}
