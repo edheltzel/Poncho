@@ -167,9 +167,9 @@ function group(digits: string): string {
 
 export function formatChartValue(v: number, { prefix = "", suffix = "", decimals }: Pick<ChartProps, "prefix" | "suffix" | "decimals">): string {
   const abs = Math.abs(v);
-  const body = decimals === undefined ? String(Math.round(abs * 1e6) / 1e6) : abs.toFixed(decimals);
+  const body = decimals === undefined ? String(Number(abs.toPrecision(12))) : abs.toFixed(decimals);
   const sign = v < 0 && Number(body) !== 0 ? "-" : "";
-  return `${sign}${prefix}${group(body)}${suffix}`;
+  return `${sign}${prefix}${body.includes("e") ? body : group(body)}${suffix}`;
 }
 
 function shorten(text: string, max: number): string {
@@ -192,8 +192,7 @@ function scaleFor(values: number[]) {
   hi = Math.ceil(hi / step - 1e-9) * step;
   const ticks: number[] = [];
   for (let t = lo; t <= hi + step / 2; t += step) ticks.push(Math.round(t / step) * step);
-  const digits = step < 1 ? Math.ceil(-Math.log10(step)) : 0;
-  return { lo, hi, ticks, digits };
+  return { lo, hi, ticks };
 }
 
 function markerPath(shape: string, x: number, y: number): string {
@@ -222,7 +221,7 @@ export function chartModel(props: ChartProps): ChartModel {
   const fmt = (v: number) => formatChartValue(v, props);
   const values = data.flatMap((row) => series.map((s) => row[s.key] as number));
   const sc = scaleFor(values);
-  const tickText = (t: number) => formatChartValue(t, { ...props, decimals: sc.digits });
+  const tickText = (t: number) => formatChartValue(t, { ...props, decimals: undefined });
   const width = 640;
   const m: ChartModel = {
     bid, titleId: `${bid}-title`, descId: `${bid}-desc`, width, height: 0,
