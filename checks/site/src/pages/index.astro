@@ -43,5 +43,6 @@ import * as fx from '../../../fixture';
 <x-fx data-name="r-stat-tones"><Stats label="Tones" id="r-stat-tones">{fx.regressStatus.stats.map((s) => <Stat {...s} />)}</Stats></x-fx>
 <x-fx data-name="r-chip-long"><Doc id="r-chip-long"><p>Rollout is <StatusChip {...fx.regressStatus.longChip} /> today.</p><Table id="r-chip-long-table" caption="Long chip" columns={["Region", "Status"]} rows={[["LATAM", { chip: fx.regressStatus.longChip }]]} rowHeaders /></Doc></x-fx>
 {Object.entries(fx.regressCharts).map(([name, props]) => <x-fx data-name={name}><Chart {...props} /></x-fx>)}
+<x-fx data-name="r-timeline-long"><Timeline label={fx.regressTimeline.label} id={fx.regressTimeline.id}><Event date={fx.regressTimeline.date} title={fx.regressTimeline.title} status="current" /></Timeline></x-fx>
 <x-fx data-name="r-tabs"><Tabs label={fx.regress.tabs.label} id={fx.regress.tabs.id}>{fx.regress.tabs.items.map((t) => <Tab id={t.id} label={t.label}><p id={t.target}>{t.body}</p></Tab>)}</Tabs></x-fx>
 </body></html>

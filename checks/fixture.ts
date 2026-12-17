@@ -168,6 +168,8 @@ export const timeline: TimelineProps & { items: (EventProps & { body?: string })
   ],
 };
 
+export const regressTimeline = { label: "Long event", id: "r-timeline-long", date: "2026-12-16", title: "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" };
+
 export const regressCharts: Record<string, ChartProps> = {
   "r-chart-bars": {
     kind: "bar", id: "r-chart-bars", title: "Margin by quarter", summary: "Two quarters lose money; the third series is a plan.", x: "q", prefix: "$", decimals: 1,
@@ -179,6 +181,8 @@ export const regressCharts: Record<string, ChartProps> = {
     series: [{ key: "a", label: "One" }, { key: "b", label: "Two" }, { key: "c", label: "Three" }, { key: "e", label: "Four" }],
     data: [{ q: "Q1", a: 1, b: 2, c: 3, e: 4 }],
   },
+  "r-chart-longtitle": { kind: "bar", id: "r-chart-longtitle", title: "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", summary: "A chart with a very long title.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "Q1", a: 1 }] },
+  "r-chart-longkey": { kind: "line", id: "r-chart-longkey", title: "Long key", summary: "A key with a very long series name.", x: "q", series: [{ key: "a", label: "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" }, { key: "b", label: "B" }], data: [{ q: "Q1", a: 1, b: 2 }, { q: "Q2", a: 2, b: 1 }] },
   "r-chart-one": { kind: "line", id: "r-chart-one", title: "One reading", summary: "A single value of 7.", x: "d", series: [{ key: "v", label: "Reading" }], data: [{ d: "Mon", v: 7 }] },
   "r-chart-four": {
     kind: "line", id: "r-chart-four", title: "Four series", summary: "Four series cross around zero.", x: "d", suffix: "%",

@@ -64,6 +64,7 @@ export const regressionSamples: Record<string, ReactElement> = {
 };
 
 for (const [name, props] of Object.entries(fx.regressCharts)) regressionSamples[name] = <Chart {...props} />;
+regressionSamples["r-timeline-long"] = <Timeline label={fx.regressTimeline.label} id={fx.regressTimeline.id}><Event date={fx.regressTimeline.date} title={fx.regressTimeline.title} status="current" /></Timeline>;
 
 export const collisionSamples: Record<string, ReactElement> = {
   "r-collide": <>{fx.regress.collide.map((c) => <Callout key={c.code} tone={c.tone}><Code code={c.code} /></Callout>)}</>,

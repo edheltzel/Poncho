@@ -387,6 +387,17 @@ export async function browserRegressions(browser: Browser, base: string): Promis
     await cs.close();
   }
 
+  const cw = await browser.newContext({ viewport: { width: 320, height: 800 } });
+  const pw = await cw.newPage();
+  await pw.goto(base + path);
+  const longText = await pw.evaluate(() => {
+    const view = innerWidth;
+    const right = (sel: string) => Math.round(Math.max(...[...document.querySelectorAll<HTMLElement>(sel)].map((e) => e.getBoundingClientRect().right)));
+    return { page: document.documentElement.scrollWidth, view, caption: right("#r-chart-longtitle figcaption"), key: right("#r-chart-longkey .doc-chart__key li"), event: right("#r-timeline-long .doc-event__head") };
+  });
+  results.push(["R14 a long chart title, key label or event title wraps inside a 320 px page", longText.page <= longText.view && [longText.caption, longText.key, longText.event].every((r) => r <= longText.view), JSON.stringify(longText)]);
+  await cw.close();
+
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p3 = await c3.newPage();
   const errors: string[] = [];
