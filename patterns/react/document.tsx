@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import {
   blockSeed, chipGlyph, chipLabel, codeLines, diffLines, isChipCell, resolveId, statusLabel, toneLabel, toneStatus, treeSeed, trendArrow, trendLabel,
-  type CalloutProps, type Cell, type CodeProps, type DiffProps, type DocProps, type FigureProps, type FileTreeProps,
+  type CalloutProps, type TableCell, type CodeProps, type DiffProps, type DocProps, type FigureProps, type FileTreeProps,
   type StatProps, type StatsProps, type StatusChipProps, type StepProps, type StepsProps, type TableProps, type TabProps, type TabsProps, type TreeEntry,
 } from "../document";
 
@@ -49,7 +49,7 @@ export function StatusChip({ tone, label }: StatusChipProps) {
   );
 }
 
-function CellContent({ cell }: { cell: Cell }) {
+function CellContent({ cell }: { cell: TableCell }) {
   return isChipCell(cell) ? <StatusChip {...cell.chip} /> : <>{cell}</>;
 }
 

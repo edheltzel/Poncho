@@ -4,13 +4,14 @@ export type Align = "left" | "center" | "right";
 export type ChipTone = "ok" | "warn" | "info" | "stop" | "neutral";
 export type Trend = "up" | "down" | "flat";
 export type StatusChipProps = { tone: ChipTone; label: string };
-export type Cell = string | number | { chip: StatusChipProps };
+export type Cell = string | number;
+export type TableCell = Cell | { chip: StatusChipProps };
 export type TreeEntry = { name: string; note?: string; children?: TreeEntry[] };
 
 export type DocProps = { id?: string };
 export type CalloutProps = { tone?: Tone; title?: string; id?: string };
 export type FigureProps = { caption: string; number?: number; id?: string };
-export type TableProps = { columns: string[]; rows: Cell[][]; caption?: string; rowHeaders?: boolean; align?: Align[]; id?: string };
+export type TableProps = { columns: string[]; rows: TableCell[][]; caption?: string; rowHeaders?: boolean; align?: Align[]; id?: string };
 export type CodeProps = { code: string; lang?: string; file?: string; highlight?: number[]; id?: string };
 export type DiffProps = { patch: string; file?: string; id?: string };
 export type TabsProps = { label: string; id?: string };
@@ -19,7 +20,7 @@ export type StepsProps = { label: string; id?: string };
 export type StepProps = { title: string; status?: StepStatus; id?: string };
 export type FileTreeProps = { entries: TreeEntry[]; label: string; id?: string };
 export type StatsProps = { label: string; id?: string };
-export type StatProps = { label: string; value: string | number; delta?: string; tone?: ChipTone; status?: string; trend?: Trend };
+export type StatProps = { label: string; value: Cell; delta?: string; tone?: ChipTone; status?: string; trend?: Trend };
 
 export type DiffLine = { kind: "add" | "del" | "hunk" | "meta" | "same"; text: string };
 
@@ -44,7 +45,7 @@ export function chipLabel({ label }: StatusChipProps): string {
   return text;
 }
 
-export function isChipCell(cell: Cell): cell is { chip: StatusChipProps } {
+export function isChipCell(cell: TableCell): cell is { chip: StatusChipProps } {
   return typeof cell === "object" && cell !== null && "chip" in cell;
 }
 
