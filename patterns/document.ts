@@ -294,18 +294,27 @@ export function chartModel(props: ChartProps): ChartModel {
     const tickTexts = sc.ticks.map(tickText);
     const left = Math.max(Math.max(...labels.map((l) => textWidth(l, 12.5))) + 18, textWidth(tickTexts[0], 11, true) / 2 + 6);
     const right = Math.max(Math.max(...valueTexts.map((v) => textWidth(v, 11.5, true))) + 14, textWidth(tickTexts[tickTexts.length - 1], 11, true) / 2 + 6);
-    m.width = Math.max(width, Math.ceil(left + right + 200));
+    const tickNeed = Math.max(...tickTexts.map((t) => textWidth(t, 11, true))) + 10;
+    const last = sc.ticks.length - 1;
+    const must = [...new Set([0, sc.ticks.indexOf(0), last].filter((k) => k >= 0))].sort((a, b) => a - b);
+    const mustGap = Math.min(...must.slice(1).map((k, n) => k - must[n]));
+    const minPlot = Number.isFinite(mustGap) && last > 0 ? (tickNeed * last) / mustGap : 0;
+    m.width = Math.max(width, Math.ceil(left + right + Math.max(200, minPlot)));
     const band = series.length * barH + gap;
     const plotH = data.length * band;
     m.height = top + plotH + 30;
     const X = (v: number) => left + ((v - sc.lo) / (sc.hi - sc.lo)) * (m.width - left - right);
     const zx = X(0);
-    const stepUnits = sc.ticks.length > 1 ? sc.ticks[1] - sc.ticks[0] : 1;
-    const spacing = sc.ticks.length > 1 ? X(sc.ticks[1]) - X(sc.ticks[0]) : Infinity;
-    const tickEvery = Math.max(1, Math.ceil((Math.max(...tickTexts.map((t) => textWidth(t, 11, true))) + 10) / spacing));
-    sc.ticks.forEach((t, i) => {
+    const spacing = last > 0 ? (m.width - left - right) / last : Infinity;
+    const minGap = Math.max(1, Math.ceil(tickNeed / spacing - 1e-9));
+    const stepUnits = last > 0 ? sc.ticks[1] - sc.ticks[0] : 1;
+    const labelled: number[] = [];
+    for (const k of [...must, ...sc.ticks.map((_, k) => k).filter((k) => Math.round(sc.ticks[k] / stepUnits) % minGap === 0)]) {
+      if (labelled.every((l) => Math.abs(l - k) >= minGap)) labelled.push(k);
+    }
+    sc.ticks.forEach((t, k) => {
       m.grid.push({ x1: n1(X(t)), y1: n1(top), x2: n1(X(t)), y2: n1(top + plotH) });
-      if (Math.round(t / stepUnits) % tickEvery === 0) m.ticks.push({ x: n1(X(t)), y: n1(m.height - 8), anchor: "middle", text: tickTexts[i] });
+      if (labelled.includes(k)) m.ticks.push({ x: n1(X(t)), y: n1(m.height - 8), anchor: "middle", text: tickTexts[k] });
     });
     m.zero = { x1: n1(zx), y1: n1(top), x2: n1(zx), y2: n1(top + plotH) };
     data.forEach((row, i) => {
