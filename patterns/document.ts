@@ -223,7 +223,10 @@ function fitNames(names: string[], max: number, size: number): string[] {
     return `${fitText(n.slice(0, common).trimEnd(), Math.max(24, max - textWidth(tail, size) - 4), size).replace(/\u2026?$/, "\u2026")} ${tail}`;
   });
   const seen = out.map((n) => n.replace(/\s+/g, " ").trim());
-  return seen.map((n, j) => (seen.indexOf(n) === j && seen.lastIndexOf(n) === j ? n : `${n} (${j + 1})`));
+  const unique = (list: string[]) => new Set(list).size === list.length;
+  if (unique(seen)) return seen;
+  const suffixed = seen.map((n, j) => (seen.indexOf(n) === seen.lastIndexOf(n) ? n : `${n} (${j + 1})`));
+  return unique(suffixed) ? suffixed : seen.map((n, j) => `${j + 1}. ${n}`);
 }
 
 function niceStep(span: number): number {
