@@ -435,6 +435,9 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   results.push(["R20 labels of wide letters and wide glyphs stay inside the chart", wideGlyphs.every((c) => c.outside.length === 0 && c.overlaps.length === 0), JSON.stringify(wideGlyphs.map((c) => ({ id: c.id, outside: c.outside })))]);
   const wideTicks = await textBoxes(["r-chart-trillions"]);
   results.push(["R21 wide bar tick labels do not overprint each other", wideTicks.every((c) => c.overlaps.length === 0 && c.outside.length === 0), JSON.stringify(wideTicks.map((c) => ({ id: c.id, overlaps: c.overlaps.slice(0, 3) })))]);
+  const tiers = await textBoxes(["r-chart-tiers"]);
+  const tierNames = tiers[0].values.map((v) => v.replace(/ [-\d.,]+$/, "").replace(/\s+/g, " "));
+  results.push(["R22 end labels stay distinct as the reader sees them, after spaces collapse", tiers.every((c) => c.overlaps.length === 0 && c.outside.length === 0) && tierNames.length === 2 && new Set(tierNames).size === 2, JSON.stringify(tiers[0].values)]);
   results.push(["R15 chart labels and ticks stay inside the chart and do not overprint, however wide they are", margins.every((c) => c.outside.length === 0 && c.overlaps.length === 0), JSON.stringify(margins.filter((c) => c.outside.length || c.overlaps.length).map((c) => ({ id: c.id, outside: c.outside, overlaps: c.overlaps }))).slice(0, 300)]);
 
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
