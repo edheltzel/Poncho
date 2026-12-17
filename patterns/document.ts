@@ -287,9 +287,12 @@ export function chartModel(props: ChartProps): ChartModel {
     m.height = top + plotH + 30;
     const X = (v: number) => left + ((v - sc.lo) / (sc.hi - sc.lo)) * (m.width - left - right);
     const zx = X(0);
+    const stepUnits = sc.ticks.length > 1 ? sc.ticks[1] - sc.ticks[0] : 1;
+    const spacing = sc.ticks.length > 1 ? X(sc.ticks[1]) - X(sc.ticks[0]) : Infinity;
+    const tickEvery = Math.max(1, Math.ceil((Math.max(...tickTexts.map((t) => textWidth(t, 11, true))) + 10) / spacing));
     sc.ticks.forEach((t, i) => {
       m.grid.push({ x1: n1(X(t)), y1: n1(top), x2: n1(X(t)), y2: n1(top + plotH) });
-      m.ticks.push({ x: n1(X(t)), y: n1(m.height - 8), anchor: "middle", text: tickTexts[i] });
+      if (Math.round(t / stepUnits) % tickEvery === 0) m.ticks.push({ x: n1(X(t)), y: n1(m.height - 8), anchor: "middle", text: tickTexts[i] });
     });
     m.zero = { x1: n1(zx), y1: n1(top), x2: n1(zx), y2: n1(top + plotH) };
     data.forEach((row, i) => {
