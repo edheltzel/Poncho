@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Callout, Code, Diff, Doc, Figure, FileTree, Stat, Stats, Step, Steps, Tab, Table, Tabs } from "../patterns/react/document";
+import { Callout, Code, Diff, Doc, Figure, FileTree, Stat, Stats, StatusChip, Step, Steps, Tab, Table, Tabs } from "../patterns/react/document";
 import * as fx from "./fixture";
 
 function FlowArt() {
@@ -19,6 +19,8 @@ export const samples: Record<string, ReactElement> = {
   ...Object.fromEntries(fx.callouts.map((c) => [`callout-${c.tone}`, <Callout tone={c.tone} title={c.title}><p>{c.body}</p></Callout>])),
   figure: <Figure caption={fx.figure.caption}><FlowArt /></Figure>,
   table: <Table {...fx.table} />,
+  chips: <p>{fx.chips.map((c) => <StatusChip key={c.tone} {...c} />)}</p>,
+  "table-status": <Table {...fx.statusTable} />,
   code: <Code {...fx.code} />,
   diff: <Diff {...fx.diff} />,
   tabs: (
@@ -29,6 +31,7 @@ export const samples: Record<string, ReactElement> = {
   steps: <Steps label={fx.steps.label}>{fx.steps.items.map((s) => <Step key={s.title} title={s.title} status={s.status}><p>{s.body}</p></Step>)}</Steps>,
   tree: <FileTree {...fx.tree} />,
   stats: <Stats label={fx.stats.label}>{fx.stats.items.map((s) => <Stat key={s.label} {...s} />)}</Stats>,
+  "stats-status": <Stats label={fx.statusStats.label}>{fx.statusStats.items.map((s) => <Stat key={s.label} {...s} />)}</Stats>,
   doc: (
     <Doc id="doc-sample">
       <h3>{fx.prose.heading}</h3>
@@ -43,6 +46,13 @@ export const regressionSamples: Record<string, ReactElement> = {
   "r-figures": <Doc>{fx.regress.figures.map((f) => <Figure key={f.caption} caption={f.caption} number={f.number}><p>{f.caption}</p></Figure>)}</Doc>,
   "r-stats": <Stats label={fx.regress.stat.label}><Stat label={fx.regress.stat.label} value={fx.regress.stat.value} /></Stats>,
   "r-diff": <Diff {...fx.regress.diff} />,
+  "r-stat-tones": <Stats label="Tones" id="r-stat-tones">{fx.regressStatus.stats.map((s) => <Stat key={s.label} {...s} />)}</Stats>,
+  "r-chip-long": (
+    <Doc id="r-chip-long">
+      <p>Rollout is <StatusChip {...fx.regressStatus.longChip} /> today.</p>
+      <Table id="r-chip-long-table" caption="Long chip" columns={["Region", "Status"]} rows={[["LATAM", { chip: fx.regressStatus.longChip }]]} rowHeaders />
+    </Doc>
+  ),
   "r-tabs": (
     <Tabs label={fx.regress.tabs.label} id={fx.regress.tabs.id}>
       {fx.regress.tabs.items.map((t) => <Tab key={t.id} id={t.id} label={t.label}><p id={t.target}>{t.body}</p></Tab>)}
@@ -57,13 +67,14 @@ export const collisionSamples: Record<string, ReactElement> = {
 const order: [string, string[]][] = [
   ["Callout", ["callout-note", "callout-tip", "callout-warn", "callout-stop"]],
   ["Figure", ["figure"]],
-  ["Table", ["table"]],
+  ["Table", ["table", "table-status"]],
+  ["Status chip", ["chips"]],
   ["Code", ["code"]],
   ["Diff", ["diff"]],
   ["Tabs", ["tabs"]],
   ["Steps", ["steps"]],
   ["File tree", ["tree"]],
-  ["Stats", ["stats"]],
+  ["Stats", ["stats", "stats-status"]],
   ["Prose", ["doc"]],
 ];
 

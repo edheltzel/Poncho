@@ -47,7 +47,8 @@ Names are fixed. Values come from the Skin. Source: `patterns/tokens.css`.
 | `--panel` | Raised paper: inputs, cards |
 | `--soft` | Ink at 6 to 8 percent: quiet fills, offset shadows |
 | `--dot` | Dot grid colour |
-| `--stop` | Danger and errors only |
+| `--stop` | Danger and errors only; the blocked status |
+| `--ok`, `--warn`, `--info` | Status marks only: done, at risk (amber in light, yellow in dark), in review. Always beside a printed word, never as text colour |
 | `--accent` | Moving parts and markers in art. Not for body text |
 | `--gutter` | `clamp(16px, 3.2vw, 44px)` |
 | `--column-max` | `1440px` |
@@ -133,12 +134,13 @@ Document components live in `patterns/document.css`, with React (`react/document
 | Prose | `.doc` | Wraps markdown. Text measure stops at 70ch; blocks use the full column. Resets the figure counter. |
 | Callout | `.doc-callout[data-tone]` | Tones `note`, `tip`, `warn`, `stop`. The tone word is printed, so colour is never the only signal. |
 | Figure | `.doc-figure` | Caption below, "Figure N" from a counter or a set number. |
-| Table | `.doc-table` around `.table` | Scrolls sideways inside a focusable, labelled region. Numbers align right. |
+| Table | `.doc-table` around `.table` | Scrolls sideways inside a focusable, labelled region. Numbers align right. A cell can hold a status chip. |
+| Status chip | `.doc-chip[data-tone]` | Tones `ok`, `warn`, `info`, `stop`, `neutral`. The label is required and printed in ink, and may not be only whitespace, control or invisible characters; long labels wrap inside their container; each tone has its own glyph shape, hidden from screen readers. Tone marks reach 3:1 and the label 4.5:1 in both themes. |
 | Code and diff | `.doc-code`, `.doc-diff` | File name and language on top. Highlighted lines use `mark`; diff lines use `ins` and `del`. No syntax colours. |
 | Tabs | `poncho-tabs.doc-tabs`, `.doc-tab` | Without JS every panel shows with its label. `patterns/tabs.js` turns them into a tablist. |
 | Steps | `.doc-steps`, `.doc-step[data-status]` | Numbered boxes joined by a line. Done is filled, current has the accent shadow, status is printed. |
 | File tree | `.doc-tree` | Nested lists with guide lines. Folders end in a slash. |
-| Stats | `.doc-stats`, `.doc-stat` | Mono values in ink-lined cells. |
+| Stats | `.doc-stats`, `.doc-stat[data-tone]` | Mono values in ink-lined cells. An optional tone adds a top bar in the tone colour and a status chip with a word (`status`, or OK, Warning, Info, Problem, No status), so the tone never rests on colour alone; a trend prints its word (Up, Down, Flat) after a hidden arrow. |
 
 ## 7. Motion and sound
 
