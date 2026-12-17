@@ -185,6 +185,7 @@ export const regressCharts: Record<string, ChartProps> = {
   "r-chart-longkey": { kind: "line", id: "r-chart-longkey", title: "Long key", summary: "A key with a very long series name.", x: "q", series: [{ key: "a", label: "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" }, { key: "b", label: "B" }], data: [{ q: "Q1", a: 1, b: 2 }, { q: "Q2", a: 2, b: 1 }] },
   "r-chart-wlabel": { kind: "bar", id: "r-chart-wlabel", title: "Wide label", summary: "One bar with a very wide label.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", a: 3 }, { q: "Short", a: 5 }] },
   "r-chart-million": { kind: "line", id: "r-chart-million", title: "Million", summary: "Values up to one million.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "Q1", a: 250000 }, { q: "Q2", a: 1000000 }] },
+  "r-chart-dates": { kind: "line", id: "r-chart-dates", title: "Daily", summary: "Twelve days at one million each.", x: "d", series: [{ key: "a", label: "East" }], data: Array.from({ length: 12 }, (_, i) => ({ d: `2026-01-${String(i + 1).padStart(2, "0")}`, a: 1000000 })) },
   "r-chart-one": { kind: "line", id: "r-chart-one", title: "One reading", summary: "A single value of 7.", x: "d", series: [{ key: "v", label: "Reading" }], data: [{ d: "Mon", v: 7 }] },
   "r-chart-four": {
     kind: "line", id: "r-chart-four", title: "Four series", summary: "Four series cross around zero.", x: "d", suffix: "%",
