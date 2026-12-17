@@ -163,6 +163,10 @@ function chartRegressions(): boolean {
   const blankText = ["\u200B", "\u0085 "].flatMap((blank) => [chart({ ...spend, id: "b-title", title: blank }), chart({ ...spend, id: "b-sum", summary: blank })]);
   results.push(["C9 a title or summary made only of invisible characters is refused", blankText.every((h) => /^ERROR .*(title|summary)/i.test(h)), blankText.map((h) => h.slice(0, 50)).join(" | ")]);
 
+  const dates = ["2026-02-30", "2026-13-01", "2026-04-31", "2025-02-29", "2026-00"].map((date) => (Event ? render(() => Event({ date, title: "Odd date" })) : "ERROR"));
+  const realDates = ["2024-02-29", "2026-12-31", "2026-07"].map((date) => (Event ? render(() => Event({ date, title: "Real date" })) : "ERROR"));
+  results.push(["C10 only real calendar dates become time datetime; others stay plain text", dates.every((h) => !/<time/.test(h) && /<span class="doc-event__date">/.test(h)) && realDates.every((h) => /<time class="doc-event__date" datetime=/i.test(h)), dates.map((h) => (h.match(/<(time|span) class="doc-event__date"[^>]*>[^<]*/) ?? [""])[0]).join(" | ")]);
+
   return report("regress", results);
 }
 
