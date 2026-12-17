@@ -193,6 +193,22 @@ function fitText(text: string, max: number, size: number): string {
   return `${chars.join("").trimEnd()}\u2026`;
 }
 
+function fitNames(names: string[], max: number, size: number): string[] {
+  let common = 0;
+  if (names.length > 1) {
+    while (names.every((n) => n[common] !== undefined && n[common] === names[0][common])) common++;
+    common = names[0].lastIndexOf(" ", common) + 1;
+  }
+  const out = names.map((n) => {
+    if (textWidth(n, size) <= max) return n;
+    const own = n.slice(common);
+    if (!common || !own) return fitText(n, max, size);
+    const tail = fitText(own, Math.max(max * 0.6, max - textWidth(n.slice(0, common), size)), size);
+    return `${fitText(n.slice(0, common).trimEnd(), Math.max(24, max - textWidth(tail, size) - 4), size).replace(/\u2026?$/, "\u2026")} ${tail}`;
+  });
+  return out.map((n, j) => (out.indexOf(n) === j && out.lastIndexOf(n) === j ? n : `${n} (${j + 1})`));
+}
+
 function niceStep(span: number): number {
   const raw = span / 4;
   const mag = 10 ** Math.floor(Math.log10(raw));
@@ -307,6 +323,7 @@ export function chartModel(props: ChartProps): ChartModel {
     });
     m.zero = { x1: n1(left), y1: n1(Y(0)), x2: n1(m.width - right), y2: n1(Y(0)) };
     const ends: { x: number; want: number; text: string }[] = [];
+    const endNames = fitNames(series.map((s) => s.label), 160, 11.5);
     data.forEach((_, i) => { if (shown(i)) m.labels.push({ x: n1(X(i)), y: n1(m.height - 14), anchor: "middle", text: labels[i] }); });
     series.forEach((s, j) => {
       const st = chartStyles[j];
@@ -317,7 +334,7 @@ export function chartModel(props: ChartProps): ChartModel {
         for (const i of data.map((_, k) => k).filter(shown)) m.values.push({ x: n1(pts[i][0]), y: n1(pts[i][1] - 10), anchor: "middle", text: fmt(data[i][s.key] as number) });
       } else {
         const [px, py] = pts[pts.length - 1];
-        ends.push({ x: data.length > 1 ? px - 8 : px - 10, want: py + 4, text: `${fitText(s.label, 140, 11.5)} ${fmt(data[data.length - 1][s.key] as number)}` });
+        ends.push({ x: data.length > 1 ? px - 8 : px - 10, want: py + 4, text: `${endNames[j]} ${fmt(data[data.length - 1][s.key] as number)}` });
       }
     });
     if (ends.length) {
