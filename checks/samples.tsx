@@ -47,6 +47,12 @@ export const regressionSamples: Record<string, ReactElement> = {
   "r-stats": <Stats label={fx.regress.stat.label}><Stat label={fx.regress.stat.label} value={fx.regress.stat.value} /></Stats>,
   "r-diff": <Diff {...fx.regress.diff} />,
   "r-stat-tones": <Stats label="Tones" id="r-stat-tones">{fx.regressStatus.stats.map((s) => <Stat key={s.label} {...s} />)}</Stats>,
+  "r-chip-long": (
+    <Doc id="r-chip-long">
+      <p>Rollout is <StatusChip {...fx.regressStatus.longChip} /> today.</p>
+      <Table id="r-chip-long-table" caption="Long chip" columns={["Region", "Status"]} rows={[["LATAM", { chip: fx.regressStatus.longChip }]]} rowHeaders />
+    </Doc>
+  ),
   "r-tabs": (
     <Tabs label={fx.regress.tabs.label} id={fx.regress.tabs.id}>
       {fx.regress.tabs.items.map((t) => <Tab key={t.id} id={t.id} label={t.label}><p id={t.target}>{t.body}</p></Tab>)}

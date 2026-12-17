@@ -250,6 +250,23 @@ export async function browserRegressions(browser: Browser, base: string): Promis
     await ct.close();
   }
 
+  const c320 = await browser.newContext({ viewport: { width: 320, height: 800 } });
+  const p320 = await c320.newPage();
+  await p320.goto(base + path);
+  const chipFit = await p320.evaluate(() => {
+    const doc = document.getElementById("r-chip-long")!;
+    const chips = [...doc.querySelectorAll<HTMLElement>(".doc-chip")];
+    return {
+      page: document.documentElement.scrollWidth,
+      view: innerWidth,
+      inline: Math.round(chips[0].getBoundingClientRect().right),
+      column: Math.round(doc.getBoundingClientRect().right),
+      cell: Math.round(chips[1].getBoundingClientRect().width),
+    };
+  });
+  results.push(["R12 a long status chip wraps inside a 320 px page, inline and in a table", chipFit.page <= chipFit.view && chipFit.inline <= chipFit.column, JSON.stringify(chipFit)]);
+  await c320.close();
+
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p3 = await c3.newPage();
   const errors: string[] = [];

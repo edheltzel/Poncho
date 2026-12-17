@@ -115,6 +115,7 @@ export const regressStatus = {
     { label: "Deploys", value: 3, tone: "info" as const },
     { label: "Errors", value: 12, tone: "stop" as const, status: "Paging on-call" },
   ],
+  longChip: { tone: "warn" as const, label: "Waiting for approval from the card network" },
 };
 
 export const regress = {
