@@ -186,6 +186,16 @@ function chartRegressions(): boolean {
   const bigTable = big.match(/<details[\s\S]*<\/details>/)?.[0] ?? "";
   results.push(["C13 distinct values stay distinct on the chart and in the table without decimals", JSON.stringify(bigValues) === JSON.stringify(["$1,234,567,890,123", "$1,234,567,890,124"]) && bigTable.includes(">$1,234,567,890,123<") && bigTable.includes(">$1,234,567,890,124<"), bigValues.join(", ")]);
 
+  const tech = "A" + "\u{1F469}\u200D\u{1F4BB}".repeat(7);
+  const nfd = "Cafe\u0301 Montre\u0301al \u00B7 Cafe\u0301 Montre\u0301al \u00B7 Cafe\u0301";
+  const nfc = nfd.normalize("NFC");
+  const longTech = "\u{1F469}\u200D\u{1F4BB}".repeat(40);
+  const graphemeLabels = [tech, nfd, nfc, longTech].map((q) => texts(svgOf(chart({ ...spend, id: `g-${q.length}`, data: [{ project: q, usd: 5 }] })), "doc-chart__label")[0] ?? "");
+  const segs = (s: string) => [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map((g) => g.segment);
+  const cut = graphemeLabels[3].replace(/\u2026$/, "");
+  const whole = segs(cut).every((g) => g === "\u{1F469}\u200D\u{1F4BB}");
+  results.push(["C14 labels are measured and shortened by whole graphemes", graphemeLabels[0] === tech && graphemeLabels[1] === nfd && graphemeLabels[2] === nfc && graphemeLabels[3].endsWith("\u2026") && whole && cut.length > 0, graphemeLabels.map((l) => JSON.stringify(l).slice(0, 40)).join(" | ")]);
+
   return report("regress", results);
 }
 
@@ -431,7 +441,7 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   const names = prefixed[0].values.map((v) => v.replace(/ [-\d.,]+$/, ""));
   const tells = ["East", "West", "South", "North"].every((n, j) => names[j]?.endsWith(n));
   results.push(["R19 end labels that share a long prefix still name their series", prefixed.every((c) => c.overlaps.length === 0 && c.outside.length === 0) && new Set(names).size === 4 && tells, JSON.stringify(prefixed[0].values)]);
-  const wideGlyphs = await textBoxes(["r-chart-mmm", "r-chart-cjk"]);
+  const wideGlyphs = await textBoxes(["r-chart-mmm", "r-chart-cjk", "r-chart-tech"]);
   results.push(["R20 labels of wide letters and wide glyphs stay inside the chart", wideGlyphs.every((c) => c.outside.length === 0 && c.overlaps.length === 0), JSON.stringify(wideGlyphs.map((c) => ({ id: c.id, outside: c.outside })))]);
   const wideTicks = await textBoxes(["r-chart-trillions"]);
   results.push(["R21 wide bar tick labels do not overprint each other", wideTicks.every((c) => c.overlaps.length === 0 && c.outside.length === 0), JSON.stringify(wideTicks.map((c) => ({ id: c.id, overlaps: c.overlaps.slice(0, 3) })))]);

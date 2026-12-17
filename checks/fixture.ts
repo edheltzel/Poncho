@@ -194,6 +194,7 @@ export const regressCharts: Record<string, ChartProps> = {
   "r-chart-cjk": { kind: "bar", id: "r-chart-cjk", title: "Wide glyphs", summary: "One bar with thirty wide glyphs as its label.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "東東東東東東東東東東東東東東東東東東東東東東東東東東東東東東", a: 5 }] },
   "r-chart-trillions": { kind: "bar", id: "r-chart-trillions", title: "Trillions", summary: "One bar at 800 trillion.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "A", a: 8e14 }] },
   "r-chart-tiers": { kind: "line", id: "r-chart-tiers", title: "Tiers", summary: "Tier 1 and Tier 10 forecasts in Q1.", x: "q", series: [{ key: "a", label: "Quarterly subscription revenue Tier 1 Sales annual forecast" }, { key: "b", label: "Quarterly subscription revenue Tier 10 Sales annual forecast" }], data: [{ q: "Q1", a: 5, b: 4.99 }] },
+  "r-chart-tech": { kind: "bar", id: "r-chart-tech", title: "Joined emoji", summary: "One bar labelled with seven joined emoji.", x: "q", series: [{ key: "a", label: "A" }], data: [{ q: "A" + "\u{1F469}\u200D\u{1F4BB}".repeat(7), a: 5 }, { q: "Cafe\u0301 Montre\u0301al \u00B7 Cafe\u0301 Montre\u0301al \u00B7 Cafe\u0301", a: 3 }] },
   "r-chart-one": { kind: "line", id: "r-chart-one", title: "One reading", summary: "A single value of 7.", x: "d", series: [{ key: "v", label: "Reading" }], data: [{ d: "Mon", v: 7 }] },
   "r-chart-four": {
     kind: "line", id: "r-chart-four", title: "Four series", summary: "Four series cross around zero.", x: "d", suffix: "%",
