@@ -293,7 +293,8 @@ export function chartModel(props: ChartProps): ChartModel {
     const valueWidth = (i: number) => (series.length === 1 ? textWidth(fmt(data[i][series[0].key] as number), 11.5, true) : 0);
     const slot = Math.max(...data.map((_, i) => Math.max(textWidth(labels[i], 12.5), valueWidth(i)))) + 12;
     const every = data.length > 1 ? Math.max(1, Math.ceil((slot * (data.length - 1)) / 3200)) : 1;
-    const shown = (i: number) => i % every === 0 || i === data.length - 1;
+    const last = data.length - 1;
+    const shown = (i: number) => i === last || (i % every === 0 && last - i >= every);
     const firstValue = valueWidth(0);
     const innerL = Math.max(16, Math.max(textWidth(labels[0], 12.5), firstValue) / 2 - left + 6);
     const innerR = Math.max(16, Math.max(textWidth(labels[labels.length - 1], 12.5), valueWidth(data.length - 1)) / 2 - right + 6);
