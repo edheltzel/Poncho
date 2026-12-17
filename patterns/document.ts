@@ -201,7 +201,7 @@ function fitNames(names: string[], max: number, size: number): string[] {
   let common = 0;
   if (names.length > 1) {
     while (names.every((n) => n[common] !== undefined && n[common] === names[0][common])) common++;
-    common = names[0].lastIndexOf(" ", common) + 1;
+    common = common > 0 ? names[0].lastIndexOf(" ", common - 1) + 1 : 0;
   }
   const out = names.map((n) => {
     if (textWidth(n, size) <= max) return n;
@@ -210,7 +210,8 @@ function fitNames(names: string[], max: number, size: number): string[] {
     const tail = fitText(own, Math.max(max * 0.6, max - textWidth(n.slice(0, common), size)), size);
     return `${fitText(n.slice(0, common).trimEnd(), Math.max(24, max - textWidth(tail, size) - 4), size).replace(/\u2026?$/, "\u2026")} ${tail}`;
   });
-  return out.map((n, j) => (out.indexOf(n) === j && out.lastIndexOf(n) === j ? n : `${n} (${j + 1})`));
+  const seen = out.map((n) => n.replace(/\s+/g, " ").trim());
+  return seen.map((n, j) => (seen.indexOf(n) === j && seen.lastIndexOf(n) === j ? n : `${n} (${j + 1})`));
 }
 
 function niceStep(span: number): number {
