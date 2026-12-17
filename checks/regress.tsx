@@ -82,6 +82,8 @@ export function toneContrast(css: string) {
   });
 }
 
+export const cellForwardsToStat: doc.StatProps = { label: "Total", value: 0 as unknown as doc.Cell };
+
 function statusRegressions(): boolean {
   const results: Result[] = [];
   const r = react as Record<string, unknown>;
