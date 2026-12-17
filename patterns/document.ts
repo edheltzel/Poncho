@@ -173,7 +173,11 @@ export function formatChartValue(v: number, { prefix = "", suffix = "", decimals
 }
 
 const charWidth = (c: string): number => {
-  if (/[WM@]/.test(c)) return 0.95;
+  const code = c.codePointAt(0) ?? 0;
+  if (code >= 0x1100 && (code <= 0x115f || (code >= 0x2e80 && code <= 0xa4cf) || (code >= 0xac00 && code <= 0xd7a3) || (code >= 0xf900 && code <= 0xfaff) || (code >= 0xfe30 && code <= 0xfe4f) || (code >= 0xff00 && code <= 0xff60) || (code >= 0xffe0 && code <= 0xffe6) || code >= 0x1f000)) return 1.1;
+  if (code > 0x7e) return 0.8;
+  if (/[WMm@]/.test(c)) return 0.95;
+  if (/[w]/.test(c)) return 0.8;
   if (/[A-Z]/.test(c)) return 0.72;
   if (/[0-9]/.test(c)) return 0.6;
   if (/[iljtfI.,:;'|!() ]/.test(c)) return 0.34;
