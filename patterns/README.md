@@ -45,6 +45,12 @@ With MDX, render the compiled content as `<Content components={{ Callout, Figure
 
 Every block root carries `id`, `data-block-id` and `data-block`. Without an `id` prop the id is a hash of the block kind and its own text props, built by `blockSeed` in `document.ts` so React and Astro give the same id. A callout hashes only its tone and title; body content is never hashed. Two untitled callouts with the same tone therefore collide: call `assertUniqueBlockIds(html)` on rendered pages in development and tests, and it throws and asks for an explicit id. Muse always passes explicit ids. A figure with `number` sets the counter, so later figures continue from it.
 
+### Chart known limits
+
+- Series names that are spelled differently but look the same (`Café` in NFC and in NFD) can give end labels that look identical; they are not numbered apart.
+- Labels made of keycap or flag emoji (`1️⃣0️⃣`, a run of `🇺🇸`) can clip on the left at narrow widths, because their width is under-estimated.
+- Without `Intl.Segmenter`, labels are split by code point, so truncating a long emoji label can cut a joined emoji in half.
+
 ## Re-skin a project
 
 Change values in `tokens.css` only: the paper and ink pair, `--accent`, and the two font variables. Keep the token names. Never edit `patterns.css` per project; a pattern that needs to change, changes here for everyone.
