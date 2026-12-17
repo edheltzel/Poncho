@@ -198,7 +198,7 @@ export function Chart(props: ChartProps) {
           </ul>
         ) : null}
         <div className="doc-chart__plot" role="group" tabIndex={0} aria-label={`${title}, chart`}>
-          <svg viewBox={`0 0 ${m.width} ${m.height}`} role="img" aria-labelledby={`${m.titleId} ${m.descId}`}>
+          <svg viewBox={`0 0 ${m.width} ${m.height}`} width={m.wide ? m.width : undefined} height={m.wide ? m.height : undefined} data-wide={m.wide ? "true" : undefined} role="img" aria-labelledby={`${m.titleId} ${m.descId}`}>
             <title id={m.titleId}>{title}</title>
             <desc id={m.descId}>{summary}</desc>
             {m.patterns.length ? (

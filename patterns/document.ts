@@ -138,7 +138,7 @@ type Pt = { x: string; y: string; anchor: "start" | "middle" | "end"; text: stri
 type Seg = { x1: string; y1: string; x2: string; y2: string };
 export type ChartStyle = { line: string; lineWords: string; shape: string; shapeWords: string; bar: string; barWords: string };
 export type ChartModel = {
-  bid: string; titleId: string; descId: string; width: number; height: number;
+  bid: string; titleId: string; descId: string; width: number; height: number; wide: boolean;
   grid: Seg[]; zero: Seg; ticks: Pt[]; labels: Pt[]; values: Pt[];
   bars: { d: string; series: number; fill: string; paint?: string }[];
   lines: { d: string; series: number; style: string }[];
@@ -244,7 +244,7 @@ export function chartModel(props: ChartProps): ChartModel {
   const tickText = (t: number) => formatChartValue(t, { ...props, decimals: undefined });
   const width = 640;
   const m: ChartModel = {
-    bid, titleId: `${bid}-title`, descId: `${bid}-desc`, width, height: 0,
+    bid, titleId: `${bid}-title`, descId: `${bid}-desc`, width, height: 0, wide: false,
     grid: [], zero: { x1: "0", y1: "0", x2: "0", y2: "0" }, ticks: [], labels: [], values: [],
     bars: [], lines: [], markers: [], key: [], patterns: [],
     table: {
@@ -290,9 +290,14 @@ export function chartModel(props: ChartProps): ChartModel {
     const tickTexts = sc.ticks.map(tickText);
     const left = Math.max(...tickTexts.map((t) => textWidth(t, 11, true))) + 14;
     const labels = data.map((row) => fitText(String(row[x]), 140, 12.5));
-    const firstValue = series.length === 1 ? textWidth(fmt(data[0][series[0].key] as number), 11.5, true) : 0;
+    const valueWidth = (i: number) => (series.length === 1 ? textWidth(fmt(data[i][series[0].key] as number), 11.5, true) : 0);
+    const slot = Math.max(...data.map((_, i) => Math.max(textWidth(labels[i], 12.5), valueWidth(i)))) + 12;
+    const every = data.length > 1 ? Math.max(1, Math.ceil((slot * (data.length - 1)) / 3200)) : 1;
+    const shown = (i: number) => i % every === 0 || i === data.length - 1;
+    const firstValue = valueWidth(0);
     const innerL = Math.max(16, Math.max(textWidth(labels[0], 12.5), firstValue) / 2 - left + 6);
-    const innerR = Math.max(16, textWidth(labels[labels.length - 1], 12.5) / 2 - right + 6);
+    const innerR = Math.max(16, Math.max(textWidth(labels[labels.length - 1], 12.5), valueWidth(data.length - 1)) / 2 - right + 6);
+    if (data.length > 1) m.width = Math.max(width, Math.ceil(left + innerL + innerR + right + ((data.length - 1) * slot) / every));
     const Y = (v: number) => top + ((sc.hi - v) / (sc.hi - sc.lo)) * plotH;
     const X = (i: number) => (data.length === 1 ? (left + m.width - right) / 2 : left + innerL + (i * (m.width - left - right - innerL - innerR)) / (data.length - 1));
     sc.ticks.forEach((t, i) => {
@@ -300,21 +305,22 @@ export function chartModel(props: ChartProps): ChartModel {
       m.ticks.push({ x: n1(left - 8), y: n1(Y(t) + 4), anchor: "end", text: tickTexts[i] });
     });
     m.zero = { x1: n1(left), y1: n1(Y(0)), x2: n1(m.width - right), y2: n1(Y(0)) };
-    data.forEach((_, i) => m.labels.push({ x: n1(X(i)), y: n1(m.height - 14), anchor: "middle", text: labels[i] }));
+    data.forEach((_, i) => { if (shown(i)) m.labels.push({ x: n1(X(i)), y: n1(m.height - 14), anchor: "middle", text: labels[i] }); });
     series.forEach((s, j) => {
       const st = chartStyles[j];
       const pts = data.map((row, i) => [X(i), Y(row[s.key] as number)] as const);
       if (pts.length > 1) m.lines.push({ d: pts.map(([px, py], i) => `${i ? "L" : "M"}${n1(px)} ${n1(py)}`).join(""), series: j, style: st.line });
       pts.forEach(([px, py]) => m.markers.push({ d: markerPath(st.shape, px, py), series: j, shape: st.shape, y: n1(py) }));
-      const show = series.length === 1 ? data.map((_, i) => i) : [data.length - 1];
+      const show = series.length === 1 ? data.map((_, i) => i).filter(shown) : [data.length - 1];
       for (const i of show) {
         const [px, py] = pts[i];
         const below = series.length > 1 && j % 2 === 1;
-        const anchor = series.length > 1 || (data.length > 1 && i === data.length - 1) ? "end" : "middle";
+        const anchor = series.length > 1 ? "end" : "middle";
         m.values.push({ x: n1(anchor === "end" && data.length > 1 ? px - 6 : px), y: n1(below ? py + 20 : py - 10), anchor, text: series.length > 1 ? `${s.label} ${fmt(data[i][s.key] as number)}` : fmt(data[i][s.key] as number) });
       }
     });
   }
+  m.wide = m.width > width;
   if (series.length > 1) {
     m.key = series.map((s, j) => {
       const st = chartStyles[j];
