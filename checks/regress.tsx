@@ -139,7 +139,7 @@ function chartRegressions(): boolean {
   const longName = "A very long project name that would never fit beside the bars";
   const long = chart({ ...spend, id: "c-long", data: [{ project: longName, usd: 9 }] });
   const cats = texts(svgOf(long), "doc-chart__label");
-  results.push(["C5 a long label is shortened on the chart and kept whole in the data table", cats.length === 1 && cats[0].endsWith("\u2026") && cats[0].length <= 24 && long.includes(`<th scope="row">${longName}</th>`), cats.join(" | ")]);
+  results.push(["C5 a long label is shortened on the chart and kept whole in the data table", cats.length === 1 && cats[0].endsWith("\u2026") && cats[0].length < longName.length && long.includes(`<th scope="row">${longName}</th>`), cats.join(" | ")]);
 
   const multi = chart({ kind: "line", id: "c-multi", title: "Board flow", summary: "Done climbs while added falls.", x: "day", series: [{ key: "done", label: "Done" }, { key: "added", label: "Added" }], data: [{ day: "Mon", done: 1, added: 4 }, { day: "Tue", done: 3, added: 2 }] });
   const lines = [...svgOf(multi).matchAll(/<path class="doc-chart__line" data-series="(\d)" data-style="([a-z]+)"/g)].map((m) => m[2]);

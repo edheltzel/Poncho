@@ -172,8 +172,25 @@ export function formatChartValue(v: number, { prefix = "", suffix = "", decimals
   return `${sign}${prefix}${body.includes("e") ? body : group(body)}${suffix}`;
 }
 
-function shorten(text: string, max: number): string {
-  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}\u2026`;
+const charWidth = (c: string): number => {
+  if (/[WM@]/.test(c)) return 0.95;
+  if (/[A-Z]/.test(c)) return 0.72;
+  if (/[0-9]/.test(c)) return 0.6;
+  if (/[iljtfI.,:;'|!() ]/.test(c)) return 0.34;
+  if (/[a-z]/.test(c)) return 0.58;
+  return 0.66;
+};
+
+export function textWidth(text: string, size: number, mono = false): number {
+  const chars = [...text];
+  return Math.ceil(size * (mono ? chars.length * 0.64 : chars.reduce((w, c) => w + charWidth(c), 0)));
+}
+
+function fitText(text: string, max: number, size: number): string {
+  if (textWidth(text, size) <= max) return text;
+  const chars = [...text];
+  while (chars.length > 1 && textWidth(`${chars.join("").trimEnd()}\u2026`, size) > max) chars.pop();
+  return `${chars.join("").trimEnd()}\u2026`;
 }
 
 function niceStep(span: number): number {
@@ -188,7 +205,7 @@ function scaleFor(values: number[]) {
   let hi = Math.max(0, ...values);
   if (lo === hi) hi = 1;
   const step = niceStep(hi - lo);
-  lo = Math.floor(lo / step - 1e-9) * step;
+  lo = Math.floor(lo / step + 1e-9) * step;
   hi = Math.ceil(hi / step - 1e-9) * step;
   const ticks: number[] = [];
   for (let t = lo; t <= hi + step / 2; t += step) ticks.push(Math.round(t / step) * step);
@@ -238,20 +255,26 @@ export function chartModel(props: ChartProps): ChartModel {
     },
   };
   if (kind === "bar") {
-    const left = 168, right = 84, top = 8, barH = 18, gap = 14;
+    const top = 8, barH = 18, gap = 14;
+    const labels = data.map((row) => fitText(String(row[x]), 260, 12.5));
+    const valueTexts = data.flatMap((row) => series.map((s) => fmt(row[s.key] as number)));
+    const tickTexts = sc.ticks.map(tickText);
+    const left = Math.max(Math.max(...labels.map((l) => textWidth(l, 12.5))) + 18, textWidth(tickTexts[0], 11, true) / 2 + 6);
+    const right = Math.max(Math.max(...valueTexts.map((v) => textWidth(v, 11.5, true))) + 14, textWidth(tickTexts[tickTexts.length - 1], 11, true) / 2 + 6);
+    m.width = Math.max(width, Math.ceil(left + right + 200));
     const band = series.length * barH + gap;
     const plotH = data.length * band;
     m.height = top + plotH + 30;
-    const X = (v: number) => left + ((v - sc.lo) / (sc.hi - sc.lo)) * (width - left - right);
+    const X = (v: number) => left + ((v - sc.lo) / (sc.hi - sc.lo)) * (m.width - left - right);
     const zx = X(0);
-    for (const t of sc.ticks) {
+    sc.ticks.forEach((t, i) => {
       m.grid.push({ x1: n1(X(t)), y1: n1(top), x2: n1(X(t)), y2: n1(top + plotH) });
-      m.ticks.push({ x: n1(X(t)), y: n1(m.height - 8), anchor: "middle", text: tickText(t) });
-    }
+      m.ticks.push({ x: n1(X(t)), y: n1(m.height - 8), anchor: "middle", text: tickTexts[i] });
+    });
     m.zero = { x1: n1(zx), y1: n1(top), x2: n1(zx), y2: n1(top + plotH) };
     data.forEach((row, i) => {
       const y0 = top + i * band + gap / 2;
-      m.labels.push({ x: n1(left - 10), y: n1(y0 + (series.length * barH) / 2 + 4), anchor: "end", text: shorten(String(row[x]), 24) });
+      m.labels.push({ x: n1(left - 10), y: n1(y0 + (series.length * barH) / 2 + 4), anchor: "end", text: labels[i] });
       series.forEach((s, j) => {
         const v = row[s.key] as number;
         const a = X(Math.min(0, v)), b = X(Math.max(0, v)), y = y0 + j * barH;
@@ -261,18 +284,23 @@ export function chartModel(props: ChartProps): ChartModel {
     });
     series.forEach((_, j) => { const f = chartStyles[j].bar; if (f === "hatch" || f === "dots") m.patterns.push({ id: `${bid}-${f}`, kind: f }); });
   } else {
-    const left = 56, right = 24, top = 24, bottom = 40;
+    const top = 24, bottom = 40, right = 24;
     m.height = 280;
     const plotH = m.height - top - bottom;
-    const inner = 16;
+    const tickTexts = sc.ticks.map(tickText);
+    const left = Math.max(...tickTexts.map((t) => textWidth(t, 11, true))) + 14;
+    const labels = data.map((row) => fitText(String(row[x]), 140, 12.5));
+    const firstValue = series.length === 1 ? textWidth(fmt(data[0][series[0].key] as number), 11.5, true) : 0;
+    const innerL = Math.max(16, Math.max(textWidth(labels[0], 12.5), firstValue) / 2 - left + 6);
+    const innerR = Math.max(16, textWidth(labels[labels.length - 1], 12.5) / 2 - right + 6);
     const Y = (v: number) => top + ((sc.hi - v) / (sc.hi - sc.lo)) * plotH;
-    const X = (i: number) => (data.length === 1 ? (left + width - right) / 2 : left + inner + (i * (width - left - right - 2 * inner)) / (data.length - 1));
-    for (const t of sc.ticks) {
-      m.grid.push({ x1: n1(left), y1: n1(Y(t)), x2: n1(width - right), y2: n1(Y(t)) });
-      m.ticks.push({ x: n1(left - 8), y: n1(Y(t) + 4), anchor: "end", text: tickText(t) });
-    }
-    m.zero = { x1: n1(left), y1: n1(Y(0)), x2: n1(width - right), y2: n1(Y(0)) };
-    data.forEach((row, i) => m.labels.push({ x: n1(X(i)), y: n1(m.height - 14), anchor: "middle", text: shorten(String(row[x]), 12) }));
+    const X = (i: number) => (data.length === 1 ? (left + m.width - right) / 2 : left + innerL + (i * (m.width - left - right - innerL - innerR)) / (data.length - 1));
+    sc.ticks.forEach((t, i) => {
+      m.grid.push({ x1: n1(left), y1: n1(Y(t)), x2: n1(m.width - right), y2: n1(Y(t)) });
+      m.ticks.push({ x: n1(left - 8), y: n1(Y(t) + 4), anchor: "end", text: tickTexts[i] });
+    });
+    m.zero = { x1: n1(left), y1: n1(Y(0)), x2: n1(m.width - right), y2: n1(Y(0)) };
+    data.forEach((_, i) => m.labels.push({ x: n1(X(i)), y: n1(m.height - 14), anchor: "middle", text: labels[i] }));
     series.forEach((s, j) => {
       const st = chartStyles[j];
       const pts = data.map((row, i) => [X(i), Y(row[s.key] as number)] as const);
