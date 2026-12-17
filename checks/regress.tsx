@@ -398,6 +398,25 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   results.push(["R14 a long chart title, key label or event title wraps inside a 320 px page", longText.page <= longText.view && [longText.caption, longText.key, longText.event].every((r) => r <= longText.view), JSON.stringify(longText)]);
   await cw.close();
 
+  const textBoxes = async (ids: string[]) => {
+    const cb = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const pb = await cb.newPage();
+    await pb.goto(base + path);
+    const out = await pb.evaluate((list) => list.map((id) => {
+      const svg = document.querySelector<SVGSVGElement>(`#${id} svg[role=img]`)!;
+      const vb = svg.viewBox.baseVal;
+      const boxes = [...svg.querySelectorAll<SVGTextElement>("text")].map((t) => { const b = t.getBBox(); return { cls: t.getAttribute("class"), text: t.textContent ?? "", x: b.x, y: b.y, w: b.width, h: b.height }; });
+      const outside = boxes.filter((b) => b.x < -0.5 || b.x + b.w > vb.width + 0.5 || b.y < -0.5 || b.y + b.h > vb.height + 0.5).map((b) => `${b.text}@${Math.round(b.x)}..${Math.round(b.x + b.w)}`);
+      const overlaps: string[] = [];
+      boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => { if (a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5) overlaps.push(`${a.text}|${b.text}`); }));
+      return { id, width: vb.width, outside, overlaps, values: boxes.filter((b) => b.cls === "doc-chart__value").map((b) => b.text) };
+    }), ids);
+    await cb.close();
+    return out;
+  };
+  const margins = await textBoxes(["r-chart-wlabel", "r-chart-million"]);
+  results.push(["R15 chart labels and ticks stay inside the chart, however wide they are", margins.every((c) => c.outside.length === 0), JSON.stringify(margins.map((c) => ({ id: c.id, outside: c.outside }))).slice(0, 300)]);
+
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p3 = await c3.newPage();
   const errors: string[] = [];
