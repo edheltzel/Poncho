@@ -167,6 +167,11 @@ function chartRegressions(): boolean {
   const realDates = ["2024-02-29", "2026-12-31", "2026-07"].map((date) => (Event ? render(() => Event({ date, title: "Real date" })) : "ERROR"));
   results.push(["C10 only real calendar dates become time datetime; others stay plain text", dates.every((h) => !/<time/.test(h) && /<span class="doc-event__date">/.test(h)) && realDates.every((h) => /<time class="doc-event__date" datetime=/i.test(h)), dates.map((h) => (h.match(/<(time|span) class="doc-event__date"[^>]*>[^<]*/) ?? [""])[0]).join(" | ")]);
 
+  const tiny = chart({ kind: "line", id: "c-tiny", title: "Tiny", summary: "Very small readings.", x: "d", series: [{ key: "a", label: "A" }], data: [{ d: "1", a: 1e-7 }, { d: "2", a: -2.5e-7 }, { d: "3", a: 1234567.891 }] });
+  const tinyValues = texts(svgOf(tiny), "doc-chart__value");
+  const tinyTable = tiny.match(/<details[\s\S]*<\/details>/)?.[0] ?? "";
+  results.push(["C11 values keep their significant digits and sign unless decimals are set", JSON.stringify(tinyValues) === JSON.stringify(["1e-7", "-2.5e-7", "1,234,567.891"]) && ["1e-7", "-2.5e-7", "1,234,567.891"].every((v) => tinyTable.includes(`>${v}<`)), tinyValues.join(", ")]);
+
   return report("regress", results);
 }
 
