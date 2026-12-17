@@ -196,6 +196,12 @@ function chartRegressions(): boolean {
   const whole = segs(cut).every((g) => g === "\u{1F469}\u200D\u{1F4BB}");
   results.push(["C14 labels are measured and shortened by whole graphemes", graphemeLabels[0] === tech && graphemeLabels[1] === nfd && graphemeLabels[2] === nfc && graphemeLabels[3].endsWith("\u2026") && whole && cut.length > 0, graphemeLabels.map((l) => JSON.stringify(l).slice(0, 40)).join(" | ")]);
 
+  const joined = "\u{1F469}\u200D\u{1F4BB}";
+  const reserve = doc.textWidth("A" + joined.repeat(18), 12.5);
+  const oneJoined = doc.textWidth(joined, 12.5);
+  results.push(["C15 a joined emoji reserves at least 16 units at 12.5 px, in margins and truncation alike", oneJoined >= 16 && reserve >= 18 * 16 + 7 && doc.textWidth(joined.repeat(2), 12.5) === 2 * oneJoined, `one ${oneJoined}, eighteen ${reserve}`]);
+
+
   return report("regress", results);
 }
 
@@ -441,7 +447,7 @@ export async function browserRegressions(browser: Browser, base: string): Promis
   const names = prefixed[0].values.map((v) => v.replace(/ [-\d.,]+$/, ""));
   const tells = ["East", "West", "South", "North"].every((n, j) => names[j]?.endsWith(n));
   results.push(["R19 end labels that share a long prefix still name their series", prefixed.every((c) => c.overlaps.length === 0 && c.outside.length === 0) && new Set(names).size === 4 && tells, JSON.stringify(prefixed[0].values)]);
-  const wideGlyphs = await textBoxes(["r-chart-mmm", "r-chart-cjk", "r-chart-tech"]);
+  const wideGlyphs = await textBoxes(["r-chart-mmm", "r-chart-cjk", "r-chart-tech", "r-chart-tech18"]);
   results.push(["R20 labels of wide letters and wide glyphs stay inside the chart", wideGlyphs.every((c) => c.outside.length === 0 && c.overlaps.length === 0), JSON.stringify(wideGlyphs.map((c) => ({ id: c.id, outside: c.outside })))]);
   const wideTicks = await textBoxes(["r-chart-trillions"]);
   results.push(["R21 wide bar tick labels do not overprint each other", wideTicks.every((c) => c.overlaps.length === 0 && c.outside.length === 0), JSON.stringify(wideTicks.map((c) => ({ id: c.id, overlaps: c.overlaps.slice(0, 3) })))]);
