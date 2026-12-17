@@ -414,13 +414,13 @@ export async function browserRegressions(browser: Browser, base: string): Promis
     await cb.close();
     return out;
   };
-  const margins = await textBoxes(["r-chart-wlabel", "r-chart-million"]);
+  const margins = await textBoxes(["r-chart-wlabel", "r-chart-million", "r-chart-bars", "r-chart-bars4", "r-chart-one", "r-chart-four", "r-chart-longtitle"]);
   const crowded = await textBoxes(["r-chart-dates"]);
   results.push(["R16 twelve date labels and their values do not overprint", crowded.every((c) => c.overlaps.length === 0 && c.outside.length === 0 && c.values.length === 12 && (c.width <= 640 || c.rendered >= c.width - 1)), JSON.stringify(crowded.map((c) => ({ id: c.id, width: c.width, rendered: c.rendered, overlaps: c.overlaps.slice(0, 4) })))]);
   const same = await textBoxes(["r-chart-coincident", "r-chart-four", "r-chart-longkey"]);
   const named = same[0].values.slice().sort().join(",") === ["East 5", "North 5", "South 5", "West 5"].join(",");
   results.push(["R17 equal values in several series print one readable, named label each", same.every((c) => c.overlaps.length === 0 && c.outside.length === 0) && named, JSON.stringify(same.map((c) => ({ id: c.id, values: c.values, overlaps: c.overlaps })))]);
-  results.push(["R15 chart labels and ticks stay inside the chart, however wide they are", margins.every((c) => c.outside.length === 0), JSON.stringify(margins.map((c) => ({ id: c.id, outside: c.outside }))).slice(0, 300)]);
+  results.push(["R15 chart labels and ticks stay inside the chart and do not overprint, however wide they are", margins.every((c) => c.outside.length === 0 && c.overlaps.length === 0), JSON.stringify(margins.filter((c) => c.outside.length || c.overlaps.length).map((c) => ({ id: c.id, outside: c.outside, overlaps: c.overlaps }))).slice(0, 300)]);
 
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p3 = await c3.newPage();

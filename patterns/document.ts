@@ -305,20 +305,28 @@ export function chartModel(props: ChartProps): ChartModel {
       m.ticks.push({ x: n1(left - 8), y: n1(Y(t) + 4), anchor: "end", text: tickTexts[i] });
     });
     m.zero = { x1: n1(left), y1: n1(Y(0)), x2: n1(m.width - right), y2: n1(Y(0)) };
+    const ends: { x: number; want: number; text: string }[] = [];
     data.forEach((_, i) => { if (shown(i)) m.labels.push({ x: n1(X(i)), y: n1(m.height - 14), anchor: "middle", text: labels[i] }); });
     series.forEach((s, j) => {
       const st = chartStyles[j];
       const pts = data.map((row, i) => [X(i), Y(row[s.key] as number)] as const);
       if (pts.length > 1) m.lines.push({ d: pts.map(([px, py], i) => `${i ? "L" : "M"}${n1(px)} ${n1(py)}`).join(""), series: j, style: st.line });
       pts.forEach(([px, py]) => m.markers.push({ d: markerPath(st.shape, px, py), series: j, shape: st.shape, y: n1(py) }));
-      const show = series.length === 1 ? data.map((_, i) => i).filter(shown) : [data.length - 1];
-      for (const i of show) {
-        const [px, py] = pts[i];
-        const below = series.length > 1 && j % 2 === 1;
-        const anchor = series.length > 1 ? "end" : "middle";
-        m.values.push({ x: n1(anchor === "end" && data.length > 1 ? px - 6 : px), y: n1(below ? py + 20 : py - 10), anchor, text: series.length > 1 ? `${s.label} ${fmt(data[i][s.key] as number)}` : fmt(data[i][s.key] as number) });
+      if (series.length === 1) {
+        for (const i of data.map((_, k) => k).filter(shown)) m.values.push({ x: n1(pts[i][0]), y: n1(pts[i][1] - 10), anchor: "middle", text: fmt(data[i][s.key] as number) });
+      } else {
+        const [px, py] = pts[pts.length - 1];
+        ends.push({ x: data.length > 1 ? px - 8 : px - 10, want: py + 4, text: `${fitText(s.label, 140, 11.5)} ${fmt(data[data.length - 1][s.key] as number)}` });
       }
     });
+    if (ends.length) {
+      const lineH = 15, minY = 14, maxY = m.height - bottom + 4;
+      const placed = ends.map((e, k) => ({ ...e, k })).sort((a, b) => a.want - b.want || a.k - b.k);
+      placed.forEach((e, k) => { e.want = Math.max(e.want, k ? placed[k - 1].want + lineH : minY); });
+      const over = placed[placed.length - 1].want - maxY;
+      if (over > 0) placed.forEach((e) => { e.want = Math.max(minY, e.want - over); });
+      for (const e of placed.sort((a, b) => a.k - b.k)) m.values.push({ x: n1(e.x), y: n1(e.want), anchor: "end", text: e.text });
+    }
   }
   m.wide = m.width > width;
   if (series.length > 1) {
