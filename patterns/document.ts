@@ -185,10 +185,10 @@ const charWidth = (c: string): number => {
   return 0.66;
 };
 
-const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "grapheme" }) : undefined;
 
 export function graphemes(text: string): string[] {
-  return [...segmenter.segment(text)].map((g) => g.segment);
+  return segmenter ? [...segmenter.segment(text)].map((g) => g.segment) : Array.from(text);
 }
 
 const graphemeWidth = (g: string): number => {
