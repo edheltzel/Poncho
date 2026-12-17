@@ -172,6 +172,15 @@ function chartRegressions(): boolean {
   const tinyTable = tiny.match(/<details[\s\S]*<\/details>/)?.[0] ?? "";
   results.push(["C11 values keep their significant digits and sign unless decimals are set", JSON.stringify(tinyValues) === JSON.stringify(["1e-7", "-2.5e-7", "1,234,567.891"]) && ["1e-7", "-2.5e-7", "1,234,567.891"].every((v) => tinyTable.includes(`>${v}<`)), tinyValues.join(", ")]);
 
+  const extreme = [
+    chart({ ...spend, id: "x1", decimals: undefined, data: [{ project: "A", usd: 1e-101 }] }),
+    chart({ kind: "line", id: "x2", title: "Huge", summary: "Two huge values.", x: "d", series: [{ key: "a", label: "A" }], data: [{ d: "1", a: -1e308 }, { d: "2", a: 1e308 }] }),
+    chart({ ...spend, id: "x3", decimals: 101 }),
+  ];
+  const edges = [chart({ ...spend, id: "e1", decimals: undefined, data: [{ project: "A", usd: 1e15 }, { project: "B", usd: -1e15 }] }), chart({ ...spend, id: "e2", decimals: undefined, data: [{ project: "A", usd: 1e-15 }] })];
+  const edgeOk = edges.every((h) => !h.startsWith("ERROR") && !/NaN|Infinity/.test(svgOf(h)) && numbersIn(svgOf(h)).every(Number.isFinite));
+  results.push(["C12 values outside the supported range and bad decimals are refused by name; the range edges draw", extreme.every((h, i) => h.startsWith("ERROR") && !/RangeError|precision/i.test(h) && (i < 2 ? /supported range/i : /decimals/i).test(h)) && edgeOk, extreme.map((h) => h.slice(0, 70)).join(" | ") + ` edges ${edgeOk}`]);
+
   return report("regress", results);
 }
 
