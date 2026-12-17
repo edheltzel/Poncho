@@ -123,7 +123,15 @@ export function treeSeed(entries: TreeEntry[]): string {
 }
 
 export function isIsoDate(value: string): boolean {
-  return /^\d{4}-\d{2}(-\d{2})?$/.test(value);
+  const m = value.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if (!m) return false;
+  const [year, month] = [Number(m[1]), Number(m[2])];
+  if (month < 1 || month > 12) return false;
+  if (m[3] === undefined) return true;
+  const day = Number(m[3]);
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  return day >= 1 && day <= days;
 }
 
 type Pt = { x: string; y: string; anchor: "start" | "middle" | "end"; text: string };
