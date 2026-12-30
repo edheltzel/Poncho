@@ -1,5 +1,6 @@
 ---
-import { resolveId, type TableProps } from '../document';
+import { isChipCell, resolveId, type TableProps } from '../document';
+import StatusChip from './StatusChip.astro';
 type Props = TableProps;
 const { columns, rows, caption, rowHeaders = false, align, id } = Astro.props;
 const bid = resolveId('table', id, caption ?? columns.join('|'));
@@ -11,7 +12,7 @@ const cls = (j: number) => (align?.[j] && align[j] !== 'left' ? `is-${align[j]}`
     <thead><tr>{columns.map((c, j) => <th scope="col" class={cls(j)}>{c}</th>)}</tr></thead>
     <tbody>
       {rows.map((row) => (
-        <tr>{row.map((cell, j) => (rowHeaders && j === 0 ? <th scope="row" class={cls(j)}>{cell}</th> : <td class={cls(j)}>{cell}</td>))}</tr>
+        <tr>{row.map((cell, j) => (rowHeaders && j === 0 ? <th scope="row" class={cls(j)}>{isChipCell(cell) ? <StatusChip {...cell.chip} /> : cell}</th> : <td class={cls(j)}>{isChipCell(cell) ? <StatusChip {...cell.chip} /> : cell}</td>))}</tr>
       ))}
     </tbody>
   </table>

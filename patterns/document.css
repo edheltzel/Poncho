@@ -102,3 +102,17 @@ mark.doc-code__line { background: color-mix(in srgb, var(--accent) 14%, transpar
 .doc-stat dd { margin: 0; }
 .doc-stat__value { font-family: var(--font-mono); font-size: clamp(26px, 3vw, 36px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .doc-stat__delta { color: var(--muted); font-size: 13px; }
+
+.doc-chip { --tone: var(--muted); display: inline-flex; align-items: flex-start; gap: 6px; box-sizing: border-box; max-width: 100%; min-height: 24px; padding: 4px 8px; border: 1px solid var(--tone); border-radius: var(--r); background: color-mix(in srgb, var(--tone) 12%, var(--panel)); color: var(--ink); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: .02em; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; vertical-align: middle; }
+.doc-chip__glyph { flex: none; width: 14px; height: 14px; margin-top: -0.5px; fill: none; stroke: var(--tone); stroke-width: 1.6; stroke-linejoin: round; }
+.doc-stat { --tone: var(--muted); }
+.doc-chip[data-tone="ok"], .doc-stat[data-tone="ok"] { --tone: var(--ok); }
+.doc-chip[data-tone="warn"], .doc-stat[data-tone="warn"] { --tone: var(--warn); }
+.doc-chip[data-tone="info"], .doc-stat[data-tone="info"] { --tone: var(--info); }
+.doc-chip[data-tone="stop"], .doc-stat[data-tone="stop"] { --tone: var(--stop); }
+.doc-chip[data-tone="ok"] .doc-chip__glyph { stroke-width: 2; }
+.doc-chip[data-tone="neutral"] .doc-chip__glyph { stroke-dasharray: 2 2; }
+.doc-stat[data-tone] { box-shadow: 0 0 0 1px var(--ink), inset 0 4px 0 var(--tone); padding-top: 20px; }
+.doc-stat__trend { color: var(--tone, var(--muted)); font-family: var(--font-mono); font-weight: 600; }
+.doc-chip + .doc-chip { margin-inline-start: 6px; }
+.doc-stat__status { margin-top: 2px; }
