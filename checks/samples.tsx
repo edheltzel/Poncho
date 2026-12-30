@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Callout, Code, Diff, Doc, Figure, FileTree, Stat, Stats, StatusChip, Step, Steps, Tab, Table, Tabs } from "../patterns/react/document";
+import { Callout, Chart, Code, Event, Timeline, Diff, Doc, Figure, FileTree, Stat, Stats, StatusChip, Step, Steps, Tab, Table, Tabs } from "../patterns/react/document";
 import * as fx from "./fixture";
 
 function FlowArt() {
@@ -31,6 +31,9 @@ export const samples: Record<string, ReactElement> = {
   steps: <Steps label={fx.steps.label}>{fx.steps.items.map((s) => <Step key={s.title} title={s.title} status={s.status}><p>{s.body}</p></Step>)}</Steps>,
   tree: <FileTree {...fx.tree} />,
   stats: <Stats label={fx.stats.label}>{fx.stats.items.map((s) => <Stat key={s.label} {...s} />)}</Stats>,
+  "chart-bar": <Chart {...fx.barChart} />,
+  "chart-line": <Chart {...fx.lineChart} />,
+  timeline: <Timeline label={fx.timeline.label}>{fx.timeline.items.map((e) => <Event key={e.title} date={e.date} title={e.title} status={e.status}>{e.body ? <p>{e.body}</p> : null}</Event>)}</Timeline>,
   "stats-status": <Stats label={fx.statusStats.label}>{fx.statusStats.items.map((s) => <Stat key={s.label} {...s} />)}</Stats>,
   doc: (
     <Doc id="doc-sample">
@@ -60,6 +63,9 @@ export const regressionSamples: Record<string, ReactElement> = {
   ),
 };
 
+for (const [name, props] of Object.entries(fx.regressCharts)) regressionSamples[name] = <Chart {...props} />;
+regressionSamples["r-timeline-long"] = <Timeline label={fx.regressTimeline.label} id={fx.regressTimeline.id}><Event date={fx.regressTimeline.date} title={fx.regressTimeline.title} status="current" /></Timeline>;
+
 export const collisionSamples: Record<string, ReactElement> = {
   "r-collide": <>{fx.regress.collide.map((c) => <Callout key={c.code} tone={c.tone}><Code code={c.code} /></Callout>)}</>,
 };
@@ -75,6 +81,8 @@ const order: [string, string[]][] = [
   ["Steps", ["steps"]],
   ["File tree", ["tree"]],
   ["Stats", ["stats", "stats-status"]],
+  ["Chart", ["chart-bar", "chart-line"]],
+  ["Timeline", ["timeline"]],
   ["Prose", ["doc"]],
 ];
 

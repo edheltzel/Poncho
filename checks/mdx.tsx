@@ -36,6 +36,12 @@ Rollout is <StatusChip tone="info" label="In review" /> until QA signs off.
 
 <FileTree label="Files" entries={[{ name: "src", children: [{ name: "retry.ts" }] }]} />
 
+<Chart kind="bar" title="Recovered by attempt" summary="The first retry recovers the most." x="attempt" series={[{ key: "n", label: "Recovered" }]} data={[{ attempt: "First", n: 412 }, { attempt: "Second", n: 188 }]} />
+
+<Timeline label="Launch">
+  <Event date="2026-12-01" title="EU live" status="done" />
+</Timeline>
+
 <Stats label="Results">
   <Stat label="Recovered" value="68%" tone="ok" trend="up" />
 </Stats>
@@ -48,7 +54,7 @@ export async function mdxSmoke(): Promise<boolean> {
     const { default: Content } = await run(code, { ...runtime, baseUrl: import.meta.url });
     const html = renderToStaticMarkup(<components.Doc id="mdx"><Content components={{ ...components }} /></components.Doc>);
     const kinds = [...html.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1]).join(",");
-    const expected = "callout,figure,table,code,diff,tabs,tab,tab,steps,step,step,tree,stats";
+    const expected = "callout,figure,table,code,diff,tabs,tab,tab,steps,step,step,tree,chart,table,timeline,event,stats";
     results.push(["MDX compiles and renders every component on the server", kinds === expected, kinds]);
     let unique = true;
     try { assertUniqueBlockIds(html); } catch { unique = false; }

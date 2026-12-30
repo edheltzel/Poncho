@@ -27,6 +27,7 @@ function normalizeHtml(html: string): string {
     .map((part) => (part.startsWith("<pre") ? part : part.replace(/>\s+</g, "><").replace(/\s+/g, " ").trim()))
     .join("")
     .replace(/&#x27;/g, "&#39;")
+    .replace(/\sdateTime="/g, ' datetime="')
     .replace(/<\/(rect|path|circle|line)>/g, "")
     .replace(/<([a-zA-Z][^>]*?)\s*\/>/g, "<$1>")
     .split(/(?=<)/)

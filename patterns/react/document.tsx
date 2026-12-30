@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import {
-  blockSeed, chipGlyph, chipLabel, codeLines, diffLines, isChipCell, resolveId, statusLabel, toneLabel, toneStatus, treeSeed, trendArrow, trendLabel,
-  type CalloutProps, type TableCell, type CodeProps, type DiffProps, type DocProps, type FigureProps, type FileTreeProps,
+  blockSeed, chartModel, chipGlyph, chipLabel, codeLines, diffLines, isChipCell, isIsoDate, resolveId, statusLabel, toneLabel, toneStatus, treeSeed, trendArrow, trendLabel,
+  type CalloutProps, type TableCell, type ChartProps, type EventProps, type TimelineProps, type CodeProps, type DiffProps, type DocProps, type FigureProps, type FileTreeProps,
   type StatProps, type StatsProps, type StatusChipProps, type StepProps, type StepsProps, type TableProps, type TabProps, type TabsProps, type TreeEntry,
 } from "../document";
 
@@ -174,5 +174,74 @@ export function Stat({ label, value, delta, tone, status, trend }: StatProps) {
         <dd className="doc-stat__delta"><span className="doc-stat__trend" aria-hidden="true">{trendArrow[trend]}</span> {trendLabel[trend]}{delta ? `, ${delta}` : ""}</dd>
       ) : delta ? <dd className="doc-stat__delta">{delta}</dd> : null}
     </div>
+  );
+}
+
+export function Chart(props: ChartProps) {
+  const m = chartModel(props);
+  const { kind, title, summary, number } = props;
+  return (
+    <figure className="doc-figure doc-chart" id={m.bid} data-block-id={m.bid} data-block="chart" data-kind={kind} style={number ? { counterSet: `figure ${number}` } : undefined}>
+      <div className="doc-figure__body">
+        {m.key.length ? (
+          <ul className="doc-chart__key">
+            {m.key.map((k) => (
+              <li key={k.series}>
+                <svg className="doc-chart__swatch" viewBox="0 0 28 12" aria-hidden="true" focusable="false">
+                  {kind === "bar"
+                    ? <path className="doc-chart__bar" data-series={k.series} data-fill={k.style.bar} fill={k.paint} d={k.bar} />
+                    : <><path className="doc-chart__line" data-series={k.series} data-style={k.style.line} d={k.line} /><path className="doc-chart__marker" data-series={k.series} data-shape={k.style.shape} d={k.marker} /></>}
+                </svg>
+                <span className="doc-chart__keytext">{`${k.label} (${k.words})`}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="doc-chart__plot" role="group" tabIndex={0} aria-label={`${title}, chart`}>
+          <svg viewBox={`0 0 ${m.width} ${m.height}`} width={m.wide ? m.width : undefined} height={m.wide ? m.height : undefined} data-wide={m.wide ? "true" : undefined} role="img" aria-labelledby={`${m.titleId} ${m.descId}`}>
+            <title id={m.titleId}>{title}</title>
+            <desc id={m.descId}>{summary}</desc>
+            {m.patterns.length ? (
+              <defs>
+                {m.patterns.map((p) => (
+                  <pattern key={p.id} id={p.id} width="6" height="6" patternUnits="userSpaceOnUse">
+                    {p.kind === "hatch" ? <path className="doc-chart__hatch" d="M0 6L6 0" /> : <path className="doc-chart__hatch" d="M2 3h2" />}
+                  </pattern>
+                ))}
+              </defs>
+            ) : null}
+            {m.grid.map((g, i) => <line key={`g${i}`} className="doc-chart__grid" x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} />)}
+            {m.ticks.map((t, i) => <text key={`t${i}`} className="doc-chart__tick" x={t.x} y={t.y} textAnchor={t.anchor}>{t.text}</text>)}
+            {m.bars.map((b, i) => <path key={`b${i}`} className="doc-chart__bar" data-series={b.series} data-fill={b.fill} fill={b.paint} d={b.d} />)}
+            <line className="doc-chart__zero" x1={m.zero.x1} y1={m.zero.y1} x2={m.zero.x2} y2={m.zero.y2} />
+            {m.lines.map((l) => <path key={`l${l.series}`} className="doc-chart__line" data-series={l.series} data-style={l.style} d={l.d} />)}
+            {m.markers.map((p, i) => <path key={`p${i}`} className="doc-chart__marker" data-series={p.series} data-shape={p.shape} data-y={p.y} d={p.d} />)}
+            {m.labels.map((l, i) => <text key={`c${i}`} className="doc-chart__label" x={l.x} y={l.y} textAnchor={l.anchor}>{l.text}</text>)}
+            {m.values.map((v, i) => <text key={`v${i}`} className="doc-chart__value" x={v.x} y={v.y} textAnchor={v.anchor}>{v.text}</text>)}
+          </svg>
+        </div>
+      </div>
+      <figcaption><span className="doc-figure__n">{number ? `Figure ${number}` : null}</span>{title}</figcaption>
+      <details className="doc-chart__data"><summary>Show the data as a table</summary><Table {...m.table} /></details>
+    </figure>
+  );
+}
+
+export function Timeline({ label, id, children }: TimelineProps & Kids) {
+  const bid = resolveId("timeline", id, label);
+  return <ol className="doc-timeline" id={bid} data-block-id={bid} data-block="timeline" aria-label={label}>{children}</ol>;
+}
+
+export function Event({ date, title, status, id, children }: EventProps & Kids) {
+  const bid = resolveId("event", id, blockSeed(date, title));
+  return (
+    <li className="doc-event" id={bid} data-block-id={bid} data-block="event" data-status={status}>
+      <p className="doc-event__head">
+        {isIsoDate(date) ? <time className="doc-event__date" dateTime={date}>{date}</time> : <span className="doc-event__date">{date}</span>}
+        <span className="doc-event__title">{title}</span>
+        {status ? <span className="doc-event__status">{statusLabel[status]}</span> : null}
+      </p>
+      <div className="doc-event__body">{children}</div>
+    </li>
   );
 }
